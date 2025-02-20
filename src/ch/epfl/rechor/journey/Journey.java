@@ -29,6 +29,11 @@ public record Journey(List<Journey.Leg> legs) {
 //            throw new IllegalArgumentException();
 //        }
         Preconditions.checkArgument(!legs.isEmpty()); //faut utiliser preconditions (mais ca fait la meme chose)
+        for (int i = 0; i < legs.size()-1; ++i) {
+            if (legs.get(i) instanceof Leg.Foot() && legs.get(i+1) instanceof Leg.Foot()) {
+                //un truc du genre je sais meme pas si le if est bon
+            }
+        }
 
     }
 
