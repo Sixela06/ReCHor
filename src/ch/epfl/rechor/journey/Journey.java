@@ -80,18 +80,21 @@ public record Journey(List<Journey.Leg> legs) {
     }
 
     public Stop depStop(){
-        return legs.getFirst().depStop;
+        return legs.getFirst().depStop();
+    }
+    public Stop arrStop(){
+        return legs.getLast().arrStop();
     }
     public LocalDateTime depTime(){
-        return legs.getFirst().depTime;
+        return legs.getFirst().depTime();
     }
 
     public LocalDateTime arrTime(){
-        return legs.getLast().arrTime;
+        return legs.getLast().arrTime();
     }
 
     public Duration duration(){
-
+        return Duration.between(depTime(), arrTime());
     }
 
 }
