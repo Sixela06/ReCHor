@@ -1,5 +1,7 @@
 package ch.epfl.rechor.journey;
 
+import ch.epfl.rechor.Preconditions;
+
 import javax.xml.datatype.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -20,10 +22,14 @@ public record Journey(List<Journey.Leg> legs) {
 
         }
     }
-    public Journey{
-        if (legs.isEmpty()){
-            throw new IllegalArgumentException();
-        }
+
+    public Journey(List<Journey.Leg> legs) {
+        this.legs = List.copyOf(legs); // copie defensive (je pense ca doit marcher comme ca)
+//        if (legs.isEmpty()){
+//            throw new IllegalArgumentException();
+//        }
+        Preconditions.checkArgument(!legs.isEmpty()); //faut utiliser preconditions (mais ca fait la meme chose)
+
     }
 
     public Stop depStop(){
