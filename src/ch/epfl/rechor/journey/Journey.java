@@ -2,35 +2,77 @@ package ch.epfl.rechor.journey;
 
 import ch.epfl.rechor.Preconditions;
 
-import javax.xml.datatype.Duration;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 
 public record Journey(List<Journey.Leg> legs) {
-    public interface Leg{
+    public sealed interface Leg{
 
 
-        public record IntermediateStop(){
+        public record IntermediateStop(Stop stop, LocalDateTime arrTime, LocalDateTime depTime){
+            public IntermediateStop{
+                Objects.requireNonNull(stop);
+                Preconditions.checkArgument(!arrTime.isBefore(depTime));
+            }
+        }
+
+        public record Transport(Stop depStop, LocalDateTime depTime, Stop arrStop, LocalDateTime arrTime,
+                                List<IntermediateStop> intermediateStops, Vehicle vehicle, String route, String destination)
+        implements Leg{
+            public Transport{
+                intermediateStops = List.copyOf(intermediateStops);
+                Objects.requireNonNull(depStop);
+                Objects.requireNonNull(arrStop);
+                Objects.requireNonNull(depTime);
+                Objects.requireNonNull(arrTime);
+                Objects.requireNonNull(vehicle);
+                Objects.requireNonNull(route);
+                Objects.requireNonNull(destination);
+                Preconditions.checkArgument(!arrTime.isBefore(depTime));
+            }
 
         }
 
-        public record Transport(){
+        public record Foot(Stop depStop, LocalDateTime depTime, Stop arrStop, LocalDateTime arrTime) implements Leg {
+            public Foot{
+                Objects.requireNonNull(depStop);
+                Objects.requireNonNull(depTime);
+                Objects.requireNonNull(arrStop);
+                Objects.requireNonNull(arrTime);
+                Preconditions.checkArgument(!arrTime.isBefore(depTime));
+            }
+            public List<IntermediateStop> intermediateStops(){
+                return List.of();
+            };
+            public boolean isTransfer(){
+                return (depStop.equals(arrStop));
+            }
+
 
         }
 
-        public record Foot(){
-
+        Stop depStop();
+        LocalDateTime depTime();
+        Stop arrStop();
+        LocalDateTime arrTime();
+        List<IntermediateStop> intermediateStops();
+        default Duration duration(){
+            return Duration.between(depTime(), arrTime());
         }
+
+
     }
 
-    public Journey(List<Journey.Leg> legs) {
-        this.legs = List.copyOf(legs); // copie defensive (je pense ca doit marcher comme ca)
+    public Journey {
+        legs = List.copyOf(legs); // copie defensive (je pense ca doit marcher comme ca)
 //        if (legs.isEmpty()){
 //            throw new IllegalArgumentException();
 //        }
         Preconditions.checkArgument(!legs.isEmpty()); //faut utiliser preconditions (mais ca fait la meme chose)
         for (int i = 0; i < legs.size()-1; ++i) {
-            if (legs.get(i) instanceof Leg.Foot() && legs.get(i+1) instanceof Leg.Foot()) {
+            if (legs.get(i) instanceof Leg.Foot) {
                 //un truc du genre je sais meme pas si le if est bon
             }
         }
