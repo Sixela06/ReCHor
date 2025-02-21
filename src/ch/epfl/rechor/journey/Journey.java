@@ -14,7 +14,7 @@ public record Journey(List<Journey.Leg> legs) {
         public record IntermediateStop(Stop stop, LocalDateTime arrTime, LocalDateTime depTime){
             public IntermediateStop{
                 Objects.requireNonNull(stop);
-                Preconditions.checkArgument(!arrTime.isBefore(depTime));
+                Preconditions.checkArgument(!arrTime.isAfter(depTime));
             }
         }
 
@@ -47,7 +47,7 @@ public record Journey(List<Journey.Leg> legs) {
                 return List.of();
             };
             public boolean isTransfer(){
-                return (depStop.equals(arrStop));
+                return (depStop.name().equals(arrStop.name()));
             }
 
 
@@ -71,7 +71,7 @@ public record Journey(List<Journey.Leg> legs) {
         Preconditions.checkArgument(!legs.isEmpty());//faut utiliser preconditions (mais ca fait la meme chose)
 
         // les étapes à pied alternent avec celles en transport:
-        for (int i = 0; i < legs.size()-2; ++i) {
+        for (int i = 0; i < legs.size()-1; ++i) {
             int a= 1;
             if (legs.get(i) instanceof Leg.Foot) {
                 a= (-1)*a;
@@ -80,19 +80,21 @@ public record Journey(List<Journey.Leg> legs) {
             if (legs.get(i+1) instanceof Leg.Transport){
                 a = (-1)*a;
             }
-            Preconditions.checkArgument(a != 1);
+            Preconditions.checkArgument(a == 1);
 
         }
 
         //l'instant de départ ne précède pas celui d'arrivée de la précédente;
-        for (int i = 0; i < legs.size()-2; ++i){
-            Preconditions.checkArgument(legs.get(i+1).depTime().isBefore(legs.get(i).arrTime()));
+        for (int i = 0; i < legs.size()-1; ++i){
+            Preconditions.checkArgument(!legs.get(i+1).depTime().isBefore(legs.get(i).arrTime()));
+            Preconditions.checkArgument((legs.get(i).arrStop().name()).equals(legs.get(i+1).depStop().name()));
+
         }
 
-        //l'arrêt de départ est identique à l'arrêt d'arrivée de la précédente:
-        for (int i = 0; i < legs.size()-2; ++i){
-            Preconditions.checkArgument(legs.get(i).arrStop().equals(legs.get(i+1).depStop()));
-        }
+//        //l'arrêt de départ est identique à l'arrêt d'arrivée de la précédente:
+//        for (int i = 0; i < legs.size()-1; ++i){
+//            Preconditions.checkArgument((legs.get(i).arrStop().name()).equals(legs.get(i+1).depStop().name()));
+//        }
 
 
     }
@@ -102,6 +104,7 @@ public record Journey(List<Journey.Leg> legs) {
     }
     public Stop arrStop(){
         return legs.getLast().arrStop();
+
     }
     public LocalDateTime depTime(){
         return legs.getFirst().depTime();

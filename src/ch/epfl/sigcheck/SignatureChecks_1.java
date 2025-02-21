@@ -5,6 +5,8 @@ package ch.epfl.sigcheck;
 // que les noms et les types des différentes entités à définir pour cette
 // étape du projet sont corrects.
 
+import javax.xml.datatype.Duration;
+
 final class SignatureChecks_1 {
     private SignatureChecks_1() {}
 

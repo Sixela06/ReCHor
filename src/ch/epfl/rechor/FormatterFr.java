@@ -3,7 +3,7 @@ package ch.epfl.rechor;
 import ch.epfl.rechor.journey.Journey;
 import ch.epfl.rechor.journey.Stop;
 
-import javax.xml.datatype.Duration;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Month;
@@ -13,11 +13,11 @@ import java.time.temporal.ChronoField;
 
 public final class FormatterFr {
     public static String formatDuration(Duration duration){
-        if (duration.getHours() == 0){
-            return duration.getMinutes() + " min";
+        if (duration.toHours() == 0){
+            return duration.toMinutes() + " min";
         }
         else{
-            return duration.getHours() + " h " + duration.getMinutes() + " min";
+            return duration.toHours() + " h " + duration.toMinutesPart() + " min";
         }
     }
     public static String formatTime(LocalDateTime dateTime){
@@ -28,39 +28,52 @@ public final class FormatterFr {
                 .appendLiteral('/')
                 .appendValue(ChronoField.YEAR)
                 .toFormatter();
-        return  fmt.format(LocalDate.of(2025, Month.FEBRUARY, 18)) + "/" +dateTime.getHour() +"h" + dateTime.getMinute() + "min";
+//        return  fmt.format(LocalDate.of(2025, Month.FEBRUARY, 18)) + "/" +dateTime.getHour() +"h" + dateTime.getMinute();
+        if (dateTime.getMinute() < 10){
+            return dateTime.getHour() +"h0" + dateTime.getMinute();
+        }else{
+        return  dateTime.getHour() +"h" + dateTime.getMinute();}
+
     }
     public static String formatPlatformName(Stop stop){
-        if (stop.platformName().isEmpty()){
+        if (stop.platformName() == null ||stop.platformName().equals("")){
             return "";
         }
         else{
             if (stop.platformName().startsWith("0")||stop.platformName().startsWith("1")||stop.platformName().startsWith("2")||stop.platformName().startsWith("3")||stop.platformName().startsWith("4")||stop.platformName().startsWith("5")||stop.platformName().startsWith("6")||stop.platformName().startsWith("7")||stop.platformName().startsWith("8")||stop.platformName().startsWith("9")){
-                return " voie " + stop.platformName();
+                return "voie " + stop.platformName();
             }else{
-                return " quai "+stop.platformName();
+                return "quai "+stop.platformName();
             }
         }
     }
 
     public static String formatLeg(Journey.Leg.Foot footLeg){
         if (footLeg.isTransfer()){
-            return "changement ("+footLeg.duration()+")";
+            return "changement ("+formatDuration(footLeg.duration())+")";
         }else{
-            return "trajet à pied ("+footLeg.duration()+")";
+            return "trajet à pied ("+formatDuration(footLeg.duration())+")";
         }
     }
 
     public static String formatLeg(Journey.Leg.Transport leg){
-        if(!leg.depStop().platformName().isEmpty()){
-            return leg.depTime() +" "+ leg.depStop().name() + " ("+leg.depStop().platformName()+") → " + leg.arrStop().name() + " (arr. "+ leg.arrTime() + " "+ leg.arrStop().platformName()+")";
+        if(leg.depStop().platformName() != null){
+            if(leg.arrStop().platformName()!=null) {
+                return formatTime(leg.depTime()) + " " + leg.depStop().name() + " (voie " + leg.depStop().platformName() + ") → " + leg.arrStop().name() + " (arr. " + formatTime(leg.arrTime()) + " voie " + leg.arrStop().platformName() + ")";
+            }else{
+                return formatTime(leg.depTime()) + " " + leg.depStop().name() + " (voie " + leg.depStop().platformName() + ") → " + leg.arrStop().name() + " (arr. " + formatTime(leg.arrTime()) + ")";
+            }
         }else{
-            return leg.depTime() +" "+ leg.depStop().name() + " → " + leg.arrStop().name() + " (arr. "+ leg.arrTime() + " "+ leg.arrStop().platformName()+")";
+            if(leg.arrStop().platformName()!=null) {
+                return formatTime(leg.depTime()) + " " + leg.depStop().name() + " → " + leg.arrStop().name() + " (arr. " + formatTime(leg.arrTime()) + " voie " + leg.arrStop().platformName() + ")";
+            }else{
+                return formatTime(leg.depTime()) + " " + leg.depStop().name() + " → " + leg.arrStop().name() + " (arr. " + formatTime(leg.arrTime()) + ")";
+            }
 
             }
         }
     public static String formatRouteDestination(Journey.Leg.Transport transportLeg){
-        return transportLeg.route()+" Destination " +transportLeg.destination();
+        return transportLeg.route()+" Direction " +transportLeg.destination();
     }
 
 
