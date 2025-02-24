@@ -20,6 +20,7 @@ public final class FormatterFr {
             return duration.toHours() + " h " + duration.toMinutesPart() + " min";
         }
     }
+    // s
     public static String formatTime(LocalDateTime dateTime){
         DateTimeFormatter fmt = new DateTimeFormatterBuilder()
                 .appendValue(ChronoField.DAY_OF_MONTH)
