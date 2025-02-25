@@ -26,8 +26,8 @@ public final class IcalBuilder {
 
     private String formatICalText(String text){
         StringBuilder sb = new StringBuilder();
-        if (text.length() > 73){
-            return sb.append(text, 0, 73).append("\r\n").append(formatICalText(" "+text.substring(73))).toString();
+        if (text.length() > 75){
+            return sb.append(text, 0, 75).append("\r\n").append(formatICalText(" "+text.substring(75))).toString();
         } else {
             return sb.append(text).append("\r\n").toString();
         }
