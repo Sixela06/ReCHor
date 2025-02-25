@@ -8,13 +8,14 @@ import java.util.StringJoiner;
 import java.util.UUID;
 
 public abstract class JourneyIcalConverter {
+
     public static String toIcalendar(Journey journey){
 
-        StringJoiner descriptionContent = new StringJoiner("\n");
+        StringJoiner descriptionContent = new StringJoiner("\\n");
 
         for (Journey.Leg leg : journey.legs()){
             switch (leg) {
-                case Journey.Leg.Foot f -> {}
+                case Journey.Leg.Foot f -> descriptionContent.add(FormatterFr.formatLeg(f));
                 case Journey.Leg.Transport t -> descriptionContent.add(FormatterFr.formatLeg(t));
             }
         }
@@ -27,8 +28,10 @@ public abstract class JourneyIcalConverter {
                 .add(IcalBuilder.Name.DTSTAMP, LocalDateTime.now())
                 .add(IcalBuilder.Name.DTSTART, journey.depTime())
                 .add(IcalBuilder.Name.DTEND, journey.arrTime())
-                .add(IcalBuilder.Name.SUMMARY, journey.depStop().toString() + " → " + journey.arrStop().toString())
+                .add(IcalBuilder.Name.SUMMARY, journey.depStop().name() + " → " + journey.arrStop().name())
                 .add(IcalBuilder.Name.DESCRIPTION, descriptionContent.toString())
+                .end()
+                .end()
                 .build();
     }
 }

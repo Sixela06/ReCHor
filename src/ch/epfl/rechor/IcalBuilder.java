@@ -39,7 +39,27 @@ public final class IcalBuilder {
     }
 
     public IcalBuilder add(Name name, LocalDateTime dateTime){
-        sb.append(formatICalText(name.name()+":"+dateTime.getYear()+dateTime.getMonthValue()+dateTime.getDayOfMonth()+"T"+dateTime.getHour()+":"+dateTime.getMinute()+":"+dateTime.getHour()+dateTime.getMinute()+dateTime.getSecond()));
+        String month = ""+dateTime.getMonthValue();
+        String day = ""+dateTime.getDayOfMonth();
+        String hour = ""+dateTime.getHour();
+        String minute = ""+dateTime.getMinute();
+        String second = ""+dateTime.getSecond();
+        if (dateTime.getMonthValue() < 10){
+            month = "0"+dateTime.getMonthValue();
+        }
+        if (dateTime.getDayOfMonth() < 10){
+            day = "0"+dateTime.getDayOfMonth();
+        }
+        if (dateTime.getHour() < 10){
+            hour = "0"+dateTime.getHour();
+        }
+        if (dateTime.getMinute() < 10){
+            minute = "0"+dateTime.getMinute();
+        }
+        if (dateTime.getSecond() < 10){
+            second = "0"+dateTime.getSecond();
+        }
+        sb.append(formatICalText(name.name()+":"+dateTime.getYear()+month+day+"T"+hour+minute+second));
         return this;
     }
 
