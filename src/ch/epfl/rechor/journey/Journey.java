@@ -75,7 +75,6 @@ public record Journey(List<Journey.Leg> legs) {
             int a= 1;
             if (legs.get(i) instanceof Leg.Foot) {
                 a= (-1)*a;
-                //un truc du genre je sais meme pas si le if est bon
             }
             if (legs.get(i+1) instanceof Leg.Transport){
                 a = (-1)*a;
