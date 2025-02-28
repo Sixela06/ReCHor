@@ -2,7 +2,7 @@ package ch.epfl.rechor.journey;
 
 import ch.epfl.rechor.Preconditions;
 
-public class PackedCriteria {
+public abstract class PackedCriteria {
     public static long pack(int arrMins, int changes, int payload){
         Preconditions.checkArgument(changes>>>7==0);
         Preconditions.checkArgument(arrMins>=-240);
