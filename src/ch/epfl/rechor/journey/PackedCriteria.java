@@ -11,6 +11,7 @@ public class PackedCriteria {
         long l = (((long) minsOrigine << 39) | ((long)changes << 32) | (payload));
         return l;
     }
+
     public static boolean hasDepMins(long criteria){
         return ((long)criteria>>>51 != 0);
     }
@@ -52,6 +53,6 @@ public class PackedCriteria {
     }
 
     public static long withPayload(long criteria, int payload1){
-        return (((long)criteria<<32)|payload1);
+        return ((((long)criteria>>>32)<<32)|payload1);
     }
 }
