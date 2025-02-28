@@ -4,7 +4,7 @@ import ch.epfl.rechor.Preconditions;
 
 public class PackedCriteria {
     public static long pack(int arrMins, int changes, int payload){
-        Preconditions.checkArgument(changes>>7==0);
+        Preconditions.checkArgument(changes>>>7==0);
         Preconditions.checkArgument(arrMins>=240);
         Preconditions.checkArgument(arrMins<2880);
         int minsOrigine = arrMins + 240;
@@ -12,12 +12,12 @@ public class PackedCriteria {
         return l;
     }
     public static boolean hasDepMins(long criteria){
-        return ((long)criteria>>51 == 0);
+        return ((long)criteria>>>51 == 0);
     }
 
     public static int depMins(long criteria){
         Preconditions.checkArgument(hasDepMins(criteria));
-        return 4095-((int)((long) criteria>>51)+240);
+        return 4095-((int)((long) criteria>>>51)+240);
     }
 
     public static int arrMins(long criteria){
@@ -25,7 +25,7 @@ public class PackedCriteria {
     }
 
     public static int changes(long criteria){
-        return  (int) ( ( (long)criteria>>32 ) &0b111_1111 ) ;
+        return  (int) ( ( (long)criteria>>>32 ) &0b111_1111 ) ;
     }
 
     public static int payload(long criteria){
@@ -33,7 +33,7 @@ public class PackedCriteria {
     }
 
     public static boolean dominatesOrIsEqual(long criteria1, long criteria2){
-        Preconditions.checkArgument(((long)criteria1>>51==0 && (long)criteria2>>51==0) || ((long)criteria1>>51!=0 && (long)criteria2>>51!=0));
+        Preconditions.checkArgument(((long)criteria1>>>51==0 && (long)criteria2>>>51==0) || ((long)criteria1>>>51!=0 && (long)criteria2>>>51!=0));
         return (depMins(criteria1)<=depMins(criteria2))&&(arrMins(criteria1)<=arrMins(criteria2))&&(changes(criteria1)<=changes(criteria2));
     }
 
