@@ -1,6 +1,6 @@
 package ch.epfl.rechor;
 
-public class PackedRange {
+public abstract class PackedRange {
     public static int pack(int startInclusive, int endExclusive){
         int min = Math.min(startInclusive,(endExclusive-1));
         Preconditions.checkArgument(min>>>24==0);
