@@ -5,14 +5,14 @@ import ch.epfl.rechor.Preconditions;
 public class PackedCriteria {
     public static long pack(int arrMins, int changes, int payload){
         Preconditions.checkArgument(changes>>>7==0);
-        Preconditions.checkArgument(arrMins>=240);
+        Preconditions.checkArgument(arrMins>=-240);
         Preconditions.checkArgument(arrMins<2880);
         int minsOrigine = arrMins + 240;
-        long l = (((long) minsOrigine << 39) | ((long)changes << 32) | ((long)payload));
+        long l = (((long) minsOrigine << 39) | ((long)changes << 32) | (payload));
         return l;
     }
     public static boolean hasDepMins(long criteria){
-        return ((long)criteria>>>51 == 0);
+        return ((long)criteria>>>51 != 0);
     }
 
     public static int depMins(long criteria){
@@ -54,12 +54,4 @@ public class PackedCriteria {
     public static long withPayload(long criteria, int payload1){
         return (((long)criteria<<32)|payload1);
     }
-
-
-
-
-
-
-
-
 }
