@@ -9,11 +9,9 @@ public class PackedRange {
         return ((min<<8)|longueur);
     }
     public static int length(int interval){
-        Preconditions.checkArgument(interval>>32==0);
         return (interval&0b1111_1111);
     }
     public static int startInclusive(int interval) {
-        Preconditions.checkArgument(interval >> 32 == 0);
         return (interval>>8);
     }
 

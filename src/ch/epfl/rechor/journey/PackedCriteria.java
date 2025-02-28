@@ -12,12 +12,12 @@ public class PackedCriteria {
         return l;
     }
     public static boolean hasDepMins(long criteria){
-        return ((long)criteria>>63 == 0);
+        return ((long)criteria>>51 == 0);
     }
 
     public static int depMins(long criteria){
         Preconditions.checkArgument(hasDepMins(criteria));
-        return ((int)((long) criteria>>51)+240);
+        return 4095-((int)((long) criteria>>51)+240);
     }
 
     public static int arrMins(long criteria){
@@ -33,8 +33,8 @@ public class PackedCriteria {
     }
 
     public static boolean dominatesOrIsEqual(long criteria1, long criteria2){
-        Preconditions.checkArgument(((long)criteria1>>63==0 && (long)criteria2>>63==0) || ((long)criteria1>>63!=0 && (long)criteria2>>63!=0));
-        return (depMins(criteria1)>=depMins(criteria2))&&(arrMins(criteria1)<=arrMins(criteria2))&&(changes(criteria1)<=changes(criteria2));
+        Preconditions.checkArgument(((long)criteria1>>51==0 && (long)criteria2>>51==0) || ((long)criteria1>>51!=0 && (long)criteria2>>51!=0));
+        return (depMins(criteria1)<=depMins(criteria2))&&(arrMins(criteria1)<=arrMins(criteria2))&&(changes(criteria1)<=changes(criteria2));
     }
 
     public static long withoutDepMins(long criteria){
@@ -43,7 +43,7 @@ public class PackedCriteria {
     }
 
     public static long withDepMins(long criteria, int depMins1){
-        long masque = (long)depMins1 <<51;
+        long masque = (4095-(long)depMins1) <<51;
         return (criteria | masque);
     }
 
