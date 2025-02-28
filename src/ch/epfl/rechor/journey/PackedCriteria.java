@@ -1,0 +1,65 @@
+package ch.epfl.rechor.journey;
+
+import ch.epfl.rechor.Preconditions;
+
+public class PackedCriteria {
+    public static long pack(int arrMins, int changes, int payload){
+        Preconditions.checkArgument(changes>>7==0);
+        Preconditions.checkArgument(arrMins>=240);
+        Preconditions.checkArgument(arrMins<2880);
+        int minsOrigine = arrMins + 240;
+        long l = (((long) minsOrigine << 39) | ((long)changes << 32) | ((long)payload));
+        return l;
+    }
+    public static boolean hasDepMins(long criteria){
+        return ((long)criteria>>63 == 0);
+    }
+
+    public static int depMins(long criteria){
+        Preconditions.checkArgument(hasDepMins(criteria));
+        return ((int)((long) criteria>>51)+240);
+    }
+
+    public static int arrMins(long criteria){
+        return ( (int) ( ( (long)criteria>>39 ) & 0b1111_1111_1111 ) + 240 );
+    }
+
+    public static int changes(long criteria){
+        return  (int) ( ( (long)criteria>>32 ) &0b111_1111 ) ;
+    }
+
+    public static int payload(long criteria){
+        return (int)((long)criteria & 0xFF);
+    }
+
+    public static boolean dominatesOrIsEqual(long criteria1, long criteria2){
+        Preconditions.checkArgument(((long)criteria1>>63==0 && (long)criteria2>>63==0) || ((long)criteria1>>63!=0 && (long)criteria2>>63!=0));
+        return (depMins(criteria1)>=depMins(criteria2))&&(arrMins(criteria1)<=arrMins(criteria2))&&(changes(criteria1)<=changes(criteria2));
+    }
+
+    public static long withoutDepMins(long criteria){
+        long masque = ((long)1 <<51)-1;
+        return criteria & masque;
+    }
+
+    public static long withDepMins(long criteria, int depMins1){
+        long masque = (long)depMins1 <<51;
+        return (criteria | masque);
+    }
+
+    public static long withAdditionalChange(long criteria){
+        return (criteria + ((long)1<<32));
+    }
+
+    public static long withPayload(long criteria, int payload1){
+        return (((long)criteria<<32)|payload1);
+    }
+
+
+
+
+
+
+
+
+}
