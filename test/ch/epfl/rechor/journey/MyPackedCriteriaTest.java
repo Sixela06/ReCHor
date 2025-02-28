@@ -27,6 +27,8 @@ public class MyPackedCriteriaTest {
         assertEquals(-239,PackedCriteria.arrMins(1L<<39));
     }
 
+
+
     @Test
     void changesWorks(){
         assertEquals(0b101, PackedCriteria.changes(0b101L<<32));
@@ -59,7 +61,12 @@ public class MyPackedCriteriaTest {
         assertEquals(((long) 0b0_110000011101_000100101110_0000010) << 32, PackedCriteria.withDepMins(((long) 0b0_110000011101_000100101110_0000010) << 32, 994));
     }
 
-
+    @Test
+    void payloadWorks(){
+        assertEquals(0b00000000000000001111111111111111,
+                PackedCriteria.payload(( ((long) 0b0_100000000000_000100101110_0000010) << 32) | 0b00000000000000001111111111111111)
+        );
+    }
 
 
 
