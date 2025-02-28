@@ -9,18 +9,18 @@ public class MyBits_32_24_8Test {
 
     @Test
     void packWorks(){
-        assertEquals(Bits32_24_8.pack(0b0,0b0),0b0);
-        assertEquals((long)Bits32_24_8.pack(0b0000_0000_0000_0000_0001_0000,0b0000_0001),4095);
+        assertEquals(0b0,Bits32_24_8.pack(0b0,0b0));
+        assertEquals(4097,(long)Bits32_24_8.pack(0b0000_0000_0000_0000_0001_0000,0b0000_0001));
     }
     @Test
     void unpack24Workd(){
-        assertEquals(Bits32_24_8.unpack8(256),1);
-        assertEquals(Bits32_24_8.unpack8(255),0);
+        assertEquals(1,Bits32_24_8.unpack24(256));
+        assertEquals(0,Bits32_24_8.unpack24(255));
     }
     @Test
     void unpack8(){
-        assertEquals(Bits32_24_8.unpack8(1),1);
-        assertEquals(Bits32_24_8.unpack8(256),0);
+        assertEquals(1,Bits32_24_8.unpack8(1));
+        assertEquals(0,Bits32_24_8.unpack8(256));
     }
 
 
