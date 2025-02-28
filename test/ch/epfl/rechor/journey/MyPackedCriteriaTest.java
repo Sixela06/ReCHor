@@ -38,16 +38,6 @@ public class MyPackedCriteriaTest {
     }
 
     @Test
-    void withoutDepMinsWorks(){
-
-    }
-
-
-
-
-
-
-    @Test
     void withPayloadWorks(){
         assertEquals(( ((long) 0b0_100000000000_000100101110_0000010) << 32) | 0b00000000000000001111111111111111, PackedCriteria.withPayload((( (long) 0b0_100000000000_000100101110_0000010) << 32),
                             0b00000000000000001111111111111111));
