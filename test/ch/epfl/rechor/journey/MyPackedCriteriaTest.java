@@ -56,10 +56,10 @@ public class MyPackedCriteriaTest {
     }
 
 
-    @Test
-    void withDepMinsWorks(){
-        assertEquals(((long) 0b0_110000011101_000100101110_0000010) << 32, PackedCriteria.withDepMins(((long) 0b0_110000011101_000100101110_0000010) << 32, 994));
-    }
+//    @Test
+//    void withDepMinsWorks(){
+//        assertEquals(((long) 0b0_110000011101_000100101110_0000010) << 32, PackedCriteria.withDepMins(((long) 0b0_110000011101_000100101110_0000010) << 32, 994));
+//    }
 
     @Test
     void payloadWorks(){

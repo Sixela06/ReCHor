@@ -3,11 +3,11 @@ package ch.epfl.rechor;
 public abstract class PackedRange {
     public static int pack(int startInclusive, int endExclusive){
         //int min = Math.min(startInclusive,(endExclusive-1));
-        int min = startInclusive;
-        Preconditions.checkArgument(min>>>24==0);
-        int longueur = Math.max(startInclusive,(endExclusive))-min;
-        Preconditions.checkArgument(longueur>>>8==0);
-        return ((min<<8)|longueur);
+        Preconditions.checkArgument(endExclusive >= startInclusive);
+        Preconditions.checkArgument(startInclusive>>>24==0);
+        int length = endExclusive-startInclusive;
+        Preconditions.checkArgument(length>>>8==0);
+        return ((startInclusive<<8)|length);
     }
 
     public static int length(int interval){

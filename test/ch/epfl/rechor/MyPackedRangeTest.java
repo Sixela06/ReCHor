@@ -19,7 +19,6 @@ public class MyPackedRangeTest {
         assertEquals(0b000000000000010011010010_00101100, PackedRange.pack(1234, 1278));
         assertEquals(0b000000000000000000000000_11111111, PackedRange.pack(0, 255));
         assertEquals(0b000000000000000000000000_00000000, PackedRange.pack(0, 0) );
-        assertEquals(0b111111111111111111111111_00000000, PackedRange.pack(0b111111111111111111111111, 0) );
     }
 
     @Test

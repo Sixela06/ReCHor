@@ -15,6 +15,7 @@ class PackedRangeTest {
 
         for (var length : new int[]{-1, (1 << 8)}) {
             var startInclusive = 1000;
+            System.out.println(startInclusive+ " " + length);
             assertThrows(IllegalArgumentException.class, () -> {
                 PackedRange.pack(startInclusive, startInclusive + length);
             });
