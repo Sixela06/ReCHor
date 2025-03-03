@@ -60,4 +60,5 @@ public abstract class PackedCriteria {
     public static long withPayload(long criteria, int payload1){
         return ((((long)criteria>>>32)<<32)| (long) payload1 & 0xFFFFFFFFL);
     }
+
 }

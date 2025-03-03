@@ -33,7 +33,7 @@ public class ParetoFront {
 
     @Override
     public String toString() {
-        StringBuilder sb = new StringBuilder().append("ParetoFront");
+        StringBuilder sb = new StringBuilder().append("ParetoFront").append("\n");
 
         for (long l : paretoFrontTuples) {
             if (PackedCriteria.hasDepMins(l)){
@@ -47,7 +47,7 @@ public class ParetoFront {
 
 
 
-    public final class Builder {
+    public final static class Builder {
         private long[] currentParetoFrontTuples;
         public Builder(){
             currentParetoFrontTuples = new long[0];
@@ -61,44 +61,81 @@ public class ParetoFront {
         }
 
         public Builder clear(){
-            return new Builder();
+            currentParetoFrontTuples = new long[0];
+            return this;
         }
 
         public Builder add(long packedTuple){
-            if (currentParetoFrontTuples.length == 0 ){
+            if (isEmpty()){
                 currentParetoFrontTuples = new long[] {packedTuple};
             } else {
-                int index = 0;
-                while (tuplesComparison(currentParetoFrontTuples[index], packedTuple )){
-                    index++;
+                int insertionIndex = 0;
+
+                while ( insertionIndex <= currentParetoFrontTuples.length-1 && (packedTuple | 0xFFFFFFFFL) > currentParetoFrontTuples[insertionIndex]){
+
+                    if (PackedCriteria.dominatesOrIsEqual(currentParetoFrontTuples[insertionIndex], packedTuple) && (packedTuple | 0xFFFFFFFFL) != (currentParetoFrontTuples[insertionIndex] | 0xFFFFFFFFL) ){
+                        return this;
+                        //will not add anything if the one being added is dominated by another one in the array.
+                    }
+                    insertionIndex++;
                 }
 
                 //check if the new tuple dominates any other tuples in the latter part of the list
-
-                for (int i = index; i < paretoFrontTuples.length; i++){
-
+                int dst = insertionIndex;
+                for (int src = insertionIndex; src < currentParetoFrontTuples.length; src += 1) {
+                    if (PackedCriteria.dominatesOrIsEqual(packedTuple, currentParetoFrontTuples[src]) ) continue;
+                    if (dst != src) currentParetoFrontTuples[dst] = currentParetoFrontTuples[src];
+                    dst += 1;
                 }
 
+                //create new array of lenght dst + 1 with the newly inserted value
+
+                long[] newArray = new long[dst + 1];
+                System.arraycopy(currentParetoFrontTuples, 0, newArray, 0, insertionIndex);
+                newArray[insertionIndex] = packedTuple;
+                System.arraycopy(currentParetoFrontTuples, insertionIndex, newArray, insertionIndex + 1, dst - insertionIndex);
+                currentParetoFrontTuples = newArray.clone();
 
             }
 
-            return null;
+            return this;
         }
 
-        /**
-         *
-         * @param tuple1
-         * @param tuple2
-         * @return true if tuple1 is inferior to tuple2 in the lexicographic order (depTime, arrTime, change)
-         */
-        private boolean tuplesComparison(long tuple1, long tuple2){
-            return (PackedCriteria.depMins(tuple1) < PackedCriteria.depMins(tuple2) |
-                    (PackedCriteria.depMins(tuple1) == PackedCriteria.depMins(tuple2) && PackedCriteria.arrMins(tuple1) < PackedCriteria.arrMins(tuple2)) |
-                    (PackedCriteria.depMins(tuple1) == PackedCriteria.depMins(tuple2) && PackedCriteria.arrMins(tuple1) == PackedCriteria.arrMins(tuple2) && PackedCriteria.changes(tuple1) < PackedCriteria.changes(tuple2)) );
+        public Builder add(int arrMins, int changes, int payload){
+            return add(PackedCriteria.pack(arrMins, changes, payload));
+        }
+
+        public Builder addAll(Builder that){
+            that.forEach(value -> add(value));
+            return this;
+        }
+
+        public ParetoFront build(){
+            return new ParetoFront(currentParetoFrontTuples);
         }
 
 
+        public void forEach(LongConsumer action){
+            for (long l : currentParetoFrontTuples) {
+                action.accept(l);
+            }
+        }
+
+        public boolean fullyDominates(Builder that, int depMins){return false;};
 
 
+        @Override
+        public String toString() {
+            StringBuilder sb = new StringBuilder().append("ParetoFrontBuilder").append("\n");
+
+            for (long l : currentParetoFrontTuples) {
+                if (PackedCriteria.hasDepMins(l)){
+                    sb.append(PackedCriteria.depMins(l)).append(" | ");
+                }
+                sb.append(PackedCriteria.arrMins(l)).append(" | ").append(PackedCriteria.changes(l)).append("\n");
+
+            }
+            return sb.toString();
+        }
     }
 }
