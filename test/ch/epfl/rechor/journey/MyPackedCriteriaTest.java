@@ -9,7 +9,7 @@ public class MyPackedCriteriaTest {
     @Test
     void packWorks(){
         assertEquals((((long)240<<39) + 0b1),PackedCriteria.pack(0,0,0b1));
-        assertEquals(( ( (long) 0b0_000000000000_000100101110_0000010) << 32), PackedCriteria.pack(62,2,0b0));
+        assertEquals(( ( (long) 0b0_000000000000_000100101110_0000010) << 32), PackedCriteria.pack(62,2,0b0));;
     }
 
     @Test
