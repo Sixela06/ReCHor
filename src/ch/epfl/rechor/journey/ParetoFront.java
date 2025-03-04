@@ -66,6 +66,7 @@ public class ParetoFront {
         }
 
         public Builder add(long packedTuple){
+            //System.out.println("Inserting " + (PackedCriteria.hasDepMins(packedTuple) ? PackedCriteria.depMins(packedTuple) : " ") + " " + PackedCriteria.arrMins(packedTuple) + " " + PackedCriteria.changes(packedTuple));
             if (isEmpty()){
                 currentParetoFrontTuples = new long[] {packedTuple};
             } else {
@@ -98,6 +99,8 @@ public class ParetoFront {
 
             }
 
+            //System.out.println(toString());
+
             return this;
         }
 
@@ -121,7 +124,20 @@ public class ParetoFront {
             }
         }
 
-        public boolean fullyDominates(Builder that, int depMins){return false;};
+        public boolean fullyDominates(Builder that, int depMins){
+            for (long l : currentParetoFrontTuples) {
+                boolean temp = true;
+                for (long thatL : that.currentParetoFrontTuples) {
+                    if (!PackedCriteria.dominatesOrIsEqual(l, PackedCriteria.withDepMins(thatL, depMins))) {
+                        temp = false;
+                    }
+                }
+                if (temp){
+                    return true;
+                }
+            }
+            return false;
+        };
 
 
         @Override
