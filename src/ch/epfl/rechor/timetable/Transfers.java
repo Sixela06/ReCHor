@@ -12,4 +12,5 @@ public interface Transfers extends Indexed{
     int depStationId(int id);
     int arrivingAt(int stationId);
     int minutesBetween(int depStationId, int arrStationId);
+    int minutes(int id);
 }
