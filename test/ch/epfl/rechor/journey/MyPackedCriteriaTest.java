@@ -50,6 +50,8 @@ public class MyPackedCriteriaTest {
         assertEquals(((long) 0b0_100000000000_000100101110_0000011) << 32, PackedCriteria.withAdditionalChange(((long) 0b0_100000000000_000100101110_0000010) << 32));
     }
 
+
+
     @Test
     void withoutDepMinsWorks(){
         assertEquals(((long) 0b0_000000000000_100100101110_0000010) << 32, PackedCriteria.withoutDepMins(((long) 0b0_110000011101_100100101110_0000010) << 32));

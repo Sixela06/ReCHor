@@ -6,7 +6,7 @@ public abstract class PackedCriteria {
     public static long pack(int arrMins, int changes, int payload){
         Preconditions.checkArgument(changes>>>7==0);
         Preconditions.checkArgument(arrMins>=-240);
-        Preconditions.checkArgument(arrMins < 2880);
+        Preconditions.checkArgument(arrMins<2880);
         int minsOrigine = arrMins + 240;
         long l = ((((long) minsOrigine << 39) | ((long)changes << 32) ) | ((long) payload & 0xFFFFFFFFL));
         return l;
@@ -31,7 +31,7 @@ public abstract class PackedCriteria {
     }
 
     public static int payload(long criteria){
-        return (int)((criteria << 32)>>>32);
+        return (int)((long)(criteria & (long) 0xFF_FF_FF_FF));
     }
 
     public static boolean dominatesOrIsEqual(long criteria1, long criteria2){
