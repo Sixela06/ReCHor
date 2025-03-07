@@ -114,7 +114,7 @@ public class ParetoFront {
         }
 
         public ParetoFront build(){
-            return new ParetoFront(currentParetoFrontTuples);
+            return new ParetoFront(currentParetoFrontTuples.clone());
         }
 
 
