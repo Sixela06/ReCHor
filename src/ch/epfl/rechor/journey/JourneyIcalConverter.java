@@ -9,6 +9,11 @@ import java.util.UUID;
 
 public abstract class JourneyIcalConverter {
 
+    /**
+     * Converts a journey to a standardized format of iCalendar
+     * @param journey
+     * @return the journey formatted to an iCalendar {@code String}
+     */
     public static String toIcalendar(Journey journey){
 
         StringJoiner descriptionContent = new StringJoiner("\\n");

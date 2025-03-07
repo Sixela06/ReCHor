@@ -18,7 +18,7 @@ public interface TimeTable extends Indexed {
                 a += 1;
             }
         }
-        return a ==0;
+        return a == 0;
     }
 
     default boolean isPlatformId(int stopId){
@@ -28,7 +28,7 @@ public interface TimeTable extends Indexed {
                 a += 1;
             }
         }
-        return a >=1;
+        return a >= 1;
     }
 
     default int stationId(int stopId){

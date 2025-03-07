@@ -53,11 +53,40 @@ public record Journey(List<Journey.Leg> legs) {
 
         }
 
+        /**
+         *
+         * @return the departure stop of the leg
+         */
         Stop depStop();
+
+        /**
+         *
+         * @return the departure time of the leg
+         */
         LocalDateTime depTime();
+
+        /**
+         *
+         * @return the arrival stop of the leg
+         */
         Stop arrStop();
+
+        /**
+         *
+         * @return the arrival time of the leg
+         */
         LocalDateTime arrTime();
+
+        /**
+         *
+         * @return the list of all intermediate stops of the leg
+         */
         List<IntermediateStop> intermediateStops();
+
+        /**
+         * Calculates the duration between the departure time and the arrival time of the leg
+         * @return a {@code Duration}
+         */
         default Duration duration(){
             return Duration.between(depTime(), arrTime());
         }
@@ -65,11 +94,18 @@ public record Journey(List<Journey.Leg> legs) {
 
     }
 
+    /**
+     * Creates a journey
+     *
+     * @param legs
+     * @throws IllegalArgumentException if the legs in legs do not alternate between
+     * leg.Foot and leg.Transport
+     * @throws IllegalArgumentException if the departure time of the i-th leg preceeds the arrival time of the
+     * i-1 -ith leg
+     */
     public Journey {
-        legs = List.copyOf(legs); // copie defensive (je pense ca doit marcher comme ca)
-        // elle n'est pas vide:
-        Preconditions.checkArgument(!legs.isEmpty());//faut utiliser preconditions (mais ca fait la meme chose)
-
+        legs = List.copyOf(legs);
+        Preconditions.checkArgument(!legs.isEmpty());
         // les étapes à pied alternent avec celles en transport:
         for (int i = 0; i < legs.size()-1; ++i) {
             int a= 1;
@@ -83,36 +119,50 @@ public record Journey(List<Journey.Leg> legs) {
 
         }
 
-        //l'instant de départ ne précède pas celui d'arrivée de la précédente;
         for (int i = 0; i < legs.size()-1; ++i){
             Preconditions.checkArgument(!legs.get(i+1).depTime().isBefore(legs.get(i).arrTime()));
             Preconditions.checkArgument((legs.get(i).arrStop().name()).equals(legs.get(i+1).depStop().name()));
 
         }
 
-//        //l'arrêt de départ est identique à l'arrêt d'arrivée de la précédente:
-//        for (int i = 0; i < legs.size()-1; ++i){
-//            Preconditions.checkArgument((legs.get(i).arrStop().name()).equals(legs.get(i+1).depStop().name()));
-//        }
-
-
     }
 
+    /**
+     *Gets the first stop of the journey
+     * @return the first departure stop
+     */
     public Stop depStop(){
         return legs.getFirst().depStop();
     }
+
+    /**
+     * Gets the last stop of the journey
+     * @return the last arrival stop
+     */
     public Stop arrStop(){
         return legs.getLast().arrStop();
-
     }
+
+    /**
+     * Gets the departure time of the journey
+     * @return the departure time of the first leg
+     */
     public LocalDateTime depTime(){
         return legs.getFirst().depTime();
     }
 
+    /**
+     * Gets the arrival time of the journey
+      * @return the arrival time of the last leg
+     */
     public LocalDateTime arrTime(){
         return legs.getLast().arrTime();
     }
 
+    /**
+     * Gets the duration of the journey
+     * @return the duration of the journey
+     */
     public Duration duration(){
         return Duration.between(depTime(), arrTime());
     }
