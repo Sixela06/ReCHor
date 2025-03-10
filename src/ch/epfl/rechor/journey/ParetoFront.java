@@ -4,7 +4,7 @@ import java.util.NoSuchElementException;
 import java.util.function.LongConsumer;
 
 public class ParetoFront {
-    public static ParetoFront EMPTY;
+    public static ParetoFront EMPTY = new ParetoFront(new long[0]);
     private long[] paretoFrontTuples;
 
     private ParetoFront(long[] criterias) {
@@ -72,9 +72,9 @@ public class ParetoFront {
             } else {
                 int insertionIndex = 0;
 
-                while ( insertionIndex <= currentParetoFrontTuples.length-1 && (packedTuple | 0xFFFFFFFFL) > currentParetoFrontTuples[insertionIndex]){
+                while ( insertionIndex <= currentParetoFrontTuples.length-1 && (packedTuple & 0xFFFFFFFF00000000L) > currentParetoFrontTuples[insertionIndex]){
 
-                    if (PackedCriteria.dominatesOrIsEqual(currentParetoFrontTuples[insertionIndex], packedTuple) && (packedTuple | 0xFFFFFFFFL) != (currentParetoFrontTuples[insertionIndex] | 0xFFFFFFFFL) ){
+                    if (PackedCriteria.dominatesOrIsEqual(currentParetoFrontTuples[insertionIndex], packedTuple) && (packedTuple & 0xFFFFFFFF00000000L) != (currentParetoFrontTuples[insertionIndex] & 0xFFFFFFFF00000000L) ){
                         return this;
                         //will not add anything if the one being added is dominated by another one in the array.
                     }
@@ -125,18 +125,19 @@ public class ParetoFront {
         }
 
         public boolean fullyDominates(Builder that, int depMins){
-            for (long l : currentParetoFrontTuples) {
-                boolean temp = true;
-                for (long thatL : that.currentParetoFrontTuples) {
-                    if (!PackedCriteria.dominatesOrIsEqual(l, PackedCriteria.withDepMins(thatL, depMins))) {
-                        temp = false;
+            for (long thatL: that.currentParetoFrontTuples){
+                boolean temp = false;
+                for (long l: currentParetoFrontTuples){
+                    if (PackedCriteria.dominatesOrIsEqual(l, PackedCriteria.withDepMins(thatL, depMins))){
+                        temp = true;
+                        break;
                     }
                 }
-                if (temp){
-                    return true;
+                if (!temp){
+                    return false;
                 }
             }
-            return false;
+            return true;
         };
 
 
