@@ -12,7 +12,7 @@ public class StructuredBuffer {
     private Structure structure;
 
     public StructuredBuffer(Structure structure, ByteBuffer buffer) {
-//        Preconditions.checkArgument(buffer.capacity() % structure.totalSize() == 0);
+        Preconditions.checkArgument(buffer.capacity() % structure.totalSize() == 0);
         this.structure = structure;
         this.buffer = buffer;
     }

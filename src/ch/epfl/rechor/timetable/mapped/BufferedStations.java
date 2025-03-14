@@ -26,7 +26,7 @@ final public class BufferedStations implements Stations {
 
     @Override
     public String name(int id) {
-        int stationNameStringIndex = strBuffer.getU16(NAME_ID,id);
+        int stationNameStringIndex = this.strBuffer.getU16(NAME_ID,id);
         return stringTable.get(stationNameStringIndex);
     }
 

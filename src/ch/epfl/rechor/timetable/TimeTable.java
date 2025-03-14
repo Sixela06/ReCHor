@@ -26,7 +26,7 @@ public interface TimeTable extends Indexed {
         if(isStationId(stopId)){
             a = stopId;
         }else{
-            a = stopId- stations().size();
+            a = stopId - stations().size();
                 }
 
 
@@ -36,7 +36,7 @@ public interface TimeTable extends Indexed {
     default String platformName(int stopId){
         String quai = null;
         if(isPlatformId(stopId)){
-            quai = platforms().name(stopId-stations().size());
+            quai = platforms().name(stopId - stations().size());
         }
         return quai;
     }

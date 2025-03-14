@@ -23,27 +23,30 @@ import java.util.List;
 import ch.epfl.rechor.timetable.mapped.BufferedStations;
 
 public class MyBufferedStationsTest {
-    public ByteBuffer toByteBuffer(String octetsArray){
-        HexFormat hexFormat = HexFormat.ofDelimiter(" ");
-        byte[] bytes = hexFormat.parseHex("00 05 00 04 00 02 00 03");
-        return ByteBuffer.wrap(bytes);
 
-    }
 
     @Test
     void BufferedStationsWorks(){
-        ByteBuffer byteBuffer = toByteBuffer("00 04 04 b6 ca 14 21 14 1f a1 00 06 04 dc cc 12 21 18 da 03");
-        List<String> testString = List.of(" "," "," ","Lausanne"," ");
-        assertInstanceOf(ByteBuffer.class, byteBuffer);
-        assertInstanceOf(List.class, testString);
-        int LENGTHTESTSTRING = 5;
-        double longitude = 6.629092;
-        double latitude = 46.516792;
+        ByteBuffer byteBuffer = ByteBuffer.allocate(20);
+        byteBuffer.put(new byte[]{
+                0x00, 0x04,     0x04, (byte) 0xb6, (byte) 0xca,0x14,   0x21, 0x14, 0x1f, (byte) 0xa1,
+                0x00, 0x06,     0x04, (byte) 0xdc, (byte) 0xcc,0x12,   0x21, 0x18, (byte) 0xda, 0x03});
+        List<String> testString = List.of("1","70","Anet","Ins","Lausanne","Losanna","Palézieux");
+        int LENGTHTESTSTRING = 7;
+        double longitudeLausanne = 6.629092;
+        double latitudeLausanne = 46.516792;
+        double longitudePalezieux = 6.837875;
+        double latitudePalezieux = 46.542764;
+
         BufferedStations bufferedStations = new BufferedStations(testString,byteBuffer);
-//        assertEquals(bufferedStations.name(4),"Lausanne");
-//        assertEquals(bufferedStations.latitude(4),latitude);
-//        assertEquals(bufferedStations.longitude(4),longitude);
-//        assertEquals(bufferedStations.size(),LENGTHTESTSTRING);
+
+        assertEquals(bufferedStations.name(0),"Lausanne");
+        assertEquals(bufferedStations.latitude(0),latitudeLausanne,0.00001);
+        assertEquals(bufferedStations.longitude(0),longitudeLausanne,0.00001);
+        assertEquals(bufferedStations.size(),LENGTHTESTSTRING,0.00001);
+        assertEquals(bufferedStations.latitude(1),latitudePalezieux,0.00001);
+        assertEquals(bufferedStations.longitude(1),longitudePalezieux,0.00001);
+        assertEquals(bufferedStations.name(1),"Palézieux");
         
     }
 }

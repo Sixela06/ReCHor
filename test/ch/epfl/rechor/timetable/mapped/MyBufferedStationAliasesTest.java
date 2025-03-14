@@ -25,27 +25,23 @@ import ch.epfl.rechor.timetable.mapped.BufferedStations;
 
 
 public class MyBufferedStationAliasesTest {
-    public ByteBuffer toByteBuffer(String octetsArray){
-        HexFormat hexFormat = HexFormat.ofDelimiter(" ");
-        byte[] bytes = hexFormat.parseHex("00 05 00 04 00 02 00 03");
-        return ByteBuffer.wrap(bytes);
 
-    }
 
     @Test
-    void BufferedStationsAliasWorks(){
-        ByteBuffer byteBuffer = toByteBuffer("00 04 04 b6 ca 14 21 14 1f a1 00 06 04 dc cc 12 21 18 da 03");
-        List<String> testString = List.of(" "," "," ","Lausanne"," ");
-        assertInstanceOf(ByteBuffer.class, byteBuffer);
-        assertInstanceOf(List.class, testString);
-        int LENGTHTESTSTRING = 5;
-        double longitude = 6.629092;
-        double latitude = 46.516792;
-        BufferedStations bufferedStations = new BufferedStations(testString,byteBuffer);
-//        assertEquals(bufferedStations.name(4),"Lausanne");
-//        assertEquals(bufferedStations.latitude(4),latitude);
-//        assertEquals(bufferedStations.longitude(4),longitude);
-//        assertEquals(bufferedStations.size(),LENGTHTESTSTRING);
+    void BufferedStationAliasesWorks(){
+        ByteBuffer byteBuffer = ByteBuffer.allocate(8);
+        byteBuffer.put(new byte[]{
+                0x00, 0x05, 0x00, 0x04,
+                0x00, 0x02, 0x00, 0x03});
+        List<String> testString = List.of("1","70","Anet","Ins","Lausanne","Losanna","Palézieux");
+        int LENGTHTESTSTRING = 7;
 
+        BufferedStationAliases bufferedStationAliases = new BufferedStationAliases(testString,byteBuffer);
+
+        assertEquals(bufferedStationAliases.alias(0),"Losanna");
+        assertEquals(bufferedStationAliases.alias(1),"Anet");
+        assertEquals(bufferedStationAliases.stationName(0),"Lausanne");
+        assertEquals(bufferedStationAliases.stationName(1),"Ins");
+        assertEquals(bufferedStationAliases.size(),LENGTHTESTSTRING);
     }
 }

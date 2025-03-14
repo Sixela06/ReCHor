@@ -15,7 +15,7 @@ public class BufferedPlatforms implements Platforms {
     private final StructuredBuffer strBuffer;
     public static final int NAME_ID = 0;
     public static final int STATION_ID = 1;
-    public static final Structure STRUCTURE = new Structure(field(STATION_ID,U16),field(NAME_ID,U16));
+    public static final Structure STRUCTURE = new Structure(field(NAME_ID,U16),field(STATION_ID,U16));
     public static final double CONVERTOR = 360/(scalb(1,32));
 
     public BufferedPlatforms(List<String> stringTable, ByteBuffer buffer){
