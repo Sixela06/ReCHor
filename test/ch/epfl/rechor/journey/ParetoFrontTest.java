@@ -190,13 +190,13 @@ class ParetoFrontTest {
         add(b1, 50, 60, 5, 1);
         add(b1, 50, 65, 4, 2);
         add(b1, 50, 70, 3, 3);
-        System.out.println(b1);
+        //System.out.println(b1);
 
         var b2 = new ParetoFront.Builder();
         b2.add(60, 5, 1);
         b2.add(65, 4, 2);
         b2.add(70, 3, 3);
-        System.out.println(b2);
+        //System.out.println(b2);
 
         assertTrue(b1.fullyDominates(b2, 49));
         assertTrue(b1.fullyDominates(b2, 50));

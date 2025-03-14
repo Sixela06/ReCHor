@@ -66,7 +66,6 @@ public class ParetoFront {
         }
 
         public Builder add(long packedTuple){
-            //System.out.println("Inserting " + (PackedCriteria.hasDepMins(packedTuple) ? PackedCriteria.depMins(packedTuple) : " ") + " " + PackedCriteria.arrMins(packedTuple) + " " + PackedCriteria.changes(packedTuple));
             if (isEmpty()){
                 currentParetoFrontTuples = new long[] {packedTuple};
             } else {
@@ -99,7 +98,6 @@ public class ParetoFront {
 
             }
 
-            //System.out.println(toString());
 
             return this;
         }
