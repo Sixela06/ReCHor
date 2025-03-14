@@ -12,7 +12,6 @@ public interface TimeTable extends Indexed {
     Connections connectionsFor(LocalDate date);
 
     default boolean isStationId(int stopId){
-
         return (0<=stopId && stopId < stations().size());
     }
 

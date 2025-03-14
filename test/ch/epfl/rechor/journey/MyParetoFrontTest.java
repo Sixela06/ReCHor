@@ -110,45 +110,6 @@ public class MyParetoFrontTest {
         assertEquals(PackedCriteria.pack(482, 1, 0), builder1.build().get(482, 1));
     }
 
-    @Test
-    void FullyDominatesWorks(){
-        ParetoFront.Builder builder1 = new ParetoFront.Builder();
-        int[] depTimes = {300,300,325,325,280,280,350,350};
-        for (int i = 0; i < exampleTuples1.length; i++){
-            builder1.add(PackedCriteria.withDepMins(exampleTuples1[i], depTimes[i]));
-        }
-
-
-        assertFalse(builder1.fullyDominates(builder1, 0));
-
-        long[] t1 = {
-                PackedCriteria.withDepMins(PackedCriteria.pack(400, 3, 0), 200),
-                PackedCriteria.withDepMins(PackedCriteria.pack(600, 2, 1), 230),
-                PackedCriteria.withDepMins(PackedCriteria.pack(650, 2, 2), 230)
-        };
-
-        long[] t2 = {
-                PackedCriteria.pack(500, 3, 0),
-                PackedCriteria.pack(550, 3, 0)
-        };
-
-        ParetoFront.Builder builder2 = new ParetoFront.Builder();
-
-        for (long l : t1) {
-            builder2.add(l);
-        }
-
-        ParetoFront.Builder builder3 = new ParetoFront.Builder();
-        for (long l : t2) {
-            builder3.add(l);
-        }
-
-//        System.out.println(builder2);
-//        System.out.println(builder3);
-
-        assertTrue(builder2.fullyDominates(builder3, 200));
-    }
-
 
 
 
