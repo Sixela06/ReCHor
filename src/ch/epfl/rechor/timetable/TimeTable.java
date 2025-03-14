@@ -12,23 +12,13 @@ public interface TimeTable extends Indexed {
     Connections connectionsFor(LocalDate date);
 
     default boolean isStationId(int stopId){
-        int a = 0;
-        for (int i = 0; i< platforms().size();i++){
-            if (stopId == platforms().stationId(i)){
-                a += 1;
-            }
-        }
-        return a == 0;
+
+        return (0<=stopId && stopId < stations().size());
     }
 
     default boolean isPlatformId(int stopId){
-        int a = 0;
-        for (int i = 0; i< platforms().size();i++){
-            if (stopId == platforms().stationId(i)){
-                a += 1;
-            }
-        }
-        return a >= 1;
+        return !(0<=stopId && stopId < stations().size());
+
     }
 
     default int stationId(int stopId){
@@ -36,19 +26,17 @@ public interface TimeTable extends Indexed {
         if(isStationId(stopId)){
             a = stopId;
         }else{
-            for (int i = 0;i< platforms().size();i++){
-                if (stopId == platforms().stationId(i)) {
-                    a = i;
+            a = stopId- stations().size();
                 }
-            }
-        }
+
+
         return a;
     }
 
     default String platformName(int stopId){
         String quai = null;
         if(isPlatformId(stopId)){
-            quai = platformName(stopId);
+            quai = platforms().name(stopId-stations().size());
         }
         return quai;
     }
