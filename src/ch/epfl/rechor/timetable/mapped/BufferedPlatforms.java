@@ -9,17 +9,17 @@ import static ch.epfl.rechor.timetable.mapped.Structure.FieldType.U16;
 import static ch.epfl.rechor.timetable.mapped.Structure.field;
 import static java.lang.Math.scalb;
 
-public class BufferedPlatforms implements Platforms {
+public final class BufferedPlatforms implements Platforms {
 
     private final List<String> stringTable;
     private final StructuredBuffer strBuffer;
-    public static final int NAME_ID = 0;
-    public static final int STATION_ID = 1;
-    public static final Structure STRUCTURE = new Structure(field(NAME_ID,U16),field(STATION_ID,U16));
-    public static final double CONVERTOR = 360/(scalb(1,32));
+    public final int NAME_ID = 0;
+    public final int STATION_ID = 1;
+    public final Structure STRUCTURE = new Structure(field(NAME_ID,U16),field(STATION_ID,U16));
+    public final double CONVERTOR = 360/(scalb(1,32));
 
     public BufferedPlatforms(List<String> stringTable, ByteBuffer buffer){
-        this.stringTable = stringTable;
+        this.stringTable = List.copyOf(stringTable);
         this.strBuffer = new StructuredBuffer(STRUCTURE,buffer);
     }
 
