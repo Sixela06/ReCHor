@@ -16,7 +16,6 @@ public class BufferedConnections implements Connections {
 
     private final StructuredBuffer strBuffer;
     private final IntBuffer intBuffer;
-    private final
     public final int DEP_STOP_ID = 0;
     public final int DEP_MINUTES = 1;
     public final int ARR_STOP_ID = 2;

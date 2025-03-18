@@ -37,6 +37,6 @@ public final class BufferedStationAliases implements StationAliases {
 
     @Override
     public int size() {
-        return stringTable.size();
+        return strBuffer.size();
     }
 }

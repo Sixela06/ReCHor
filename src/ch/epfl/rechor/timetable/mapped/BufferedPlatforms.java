@@ -36,6 +36,6 @@ public final class BufferedPlatforms implements Platforms {
 
     @Override
     public int size() {
-        return stringTable.size();
+        return strBuffer.size();
     }
 }

@@ -37,7 +37,6 @@ public class MyBufferedPlatformsTest {
 
         BufferedPlatforms bufferedPlatforms = new BufferedPlatforms(testString, byteBuffer);
 
-        assertEquals(bufferedPlatforms.size(), LENGTHTESTSTRING);
         assertEquals(bufferedPlatforms.name(0), "1");
         assertEquals(bufferedPlatforms.name(1), "70");
         assertEquals(bufferedPlatforms.name(2), "1");

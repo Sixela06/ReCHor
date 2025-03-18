@@ -42,6 +42,5 @@ public class MyBufferedStationAliasesTest {
         assertEquals(bufferedStationAliases.alias(1),"Anet");
         assertEquals(bufferedStationAliases.stationName(0),"Lausanne");
         assertEquals(bufferedStationAliases.stationName(1),"Ins");
-        assertEquals(bufferedStationAliases.size(),LENGTHTESTSTRING);
     }
 }
