@@ -44,6 +44,6 @@ public final class BufferedStations implements Stations {
 
     @Override
     public int size() {
-        return stringTable.size();
+        return strBuffer.size();
     }
 }
