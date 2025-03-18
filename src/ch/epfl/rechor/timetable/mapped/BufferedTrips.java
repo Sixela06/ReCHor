@@ -18,7 +18,7 @@ public class BufferedTrips implements Trips {
     public final int DESTINATION_ID = 1;
     public final Structure STRUCTURE = new Structure(field(ROUTE_ID,U16),field(DESTINATION_ID,U16));
 
-    BufferedTrips(List<String> stringTable, ByteBuffer buffer){
+    public BufferedTrips(List<String> stringTable, ByteBuffer buffer){
         this.stringTable = List.copyOf(stringTable);
         this.strBuffer = new StructuredBuffer(STRUCTURE,buffer);
     }

@@ -24,7 +24,7 @@ public class BufferedConnections implements Connections {
     public final Structure STRUCTURE_BUFFER = new Structure(field(DEP_STOP_ID,U16),field(DEP_MINUTES,U16),field(ARR_STOP_ID,U16),field(ARR_MINUTES,U16),field(TRIP_POS_ID,S32));
 
 
-    BufferedConnections(ByteBuffer buffer, ByteBuffer succBuffer){
+    public BufferedConnections(ByteBuffer buffer, ByteBuffer succBuffer){
         this.strBuffer = new StructuredBuffer(STRUCTURE_BUFFER,buffer);
         this.intBuffer = succBuffer.asIntBuffer();
     }

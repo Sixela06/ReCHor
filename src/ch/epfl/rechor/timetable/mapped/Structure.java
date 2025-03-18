@@ -64,7 +64,9 @@ public class Structure {
 
     public record Field(int index, FieldType type){
         public Field {
-            Preconditions.checkArgument(!type.equals(null));
+            if (type == null){
+                throw new NullPointerException();
+            }
         }
     }
 }

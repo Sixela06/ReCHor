@@ -13,7 +13,7 @@ public class MyStructureTest {
 
     @Test
     void fieldThrowsIllegalArgumentException(){
-        assertThrows(IllegalArgumentException.class, () -> {Structure.field(0, null);});
+        assertThrows(NullPointerException.class, () -> {Structure.field(0, null);});
     }
 
     @Test
