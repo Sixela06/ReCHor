@@ -15,7 +15,7 @@ import static ch.epfl.rechor.timetable.mapped.Structure.field;
 public class BufferedConnections implements Connections {
 
     private final StructuredBuffer strBuffer;
-    private final IntBuffer intBuffer;
+    public final IntBuffer intBuffer;
     public final int DEP_STOP_ID = 0;
     public final int DEP_MINUTES = 1;
     public final int ARR_STOP_ID = 2;
@@ -64,7 +64,7 @@ public class BufferedConnections implements Connections {
 
     @Override
     public int nextConnectionId(int id) {
-        return intBuffer.get(id);
+        return this.intBuffer.get(id);
     }
 
     @Override
