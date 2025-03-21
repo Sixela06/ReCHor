@@ -11,10 +11,20 @@ public class ParetoFront {
         paretoFrontTuples = criterias;
     }
 
+    /**
+     *
+     * @return the size of the ParetoFront (the number of tuples it contains)
+     */
     public int size(){
         return paretoFrontTuples.length;
     }
 
+    /**
+     *
+     * @param arrMins
+     * @param changes
+     * @return the {@code long} packed criteria containing the specified departure and arrival times
+     */
     public long get(int arrMins, int changes){
 
         for (long l : paretoFrontTuples) {
@@ -25,6 +35,10 @@ public class ParetoFront {
         throw new NoSuchElementException();
     }
 
+    /**
+     * All packed crtierias in accepts the {@code LongConsumer} action
+      * @param action
+     */
     public void forEach(LongConsumer action){
         for (long l : paretoFrontTuples) {
             action.accept(l);
@@ -46,7 +60,9 @@ public class ParetoFront {
     }
 
 
-
+    /**
+     * Builds a ParetoFront of packed criterias
+     */
     public final static class Builder {
         private long[] currentParetoFrontTuples;
         public Builder(){

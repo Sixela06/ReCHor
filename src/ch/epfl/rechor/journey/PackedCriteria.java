@@ -84,20 +84,44 @@ public abstract class PackedCriteria {
         }
     }
 
+    /**
+     *
+     * @param criteria
+     * @return the same {@code long} as {@code criteria} but without the departure minutes
+     */
     public static long withoutDepMins(long criteria){
         long masque = ((long)1 <<51)-1;
         return (criteria & masque);
     }
 
+    /**
+     *
+     * @param criteria
+     * @param depMins1
+     * @return returns the same {@code long} as {@code criteria} but with the departure minutes packed
+     */
     public static long withDepMins(long criteria, int depMins1){
         long masque = (4095-(long)depMins1 -240 ) <<51;
         return (criteria | masque);
     }
 
+
+    /**
+     *
+     * @param criteria
+     * @return the same criteria but with 1 more change
+     */
     public static long withAdditionalChange(long criteria){
         return (criteria + ((long)1<<32));
     }
 
+
+    /**
+     *
+     * @param criteria
+     * @param payload1
+     * @return a {@code long} with the same criteria but with a payload packed in the 32LSB
+     */
     public static long withPayload(long criteria, int payload1){
         return ((((long)criteria>>>32)<<32)| (long) payload1 & 0xFFFFFFFFL);
     }
