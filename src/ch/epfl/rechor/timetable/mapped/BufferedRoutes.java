@@ -14,7 +14,7 @@ public final class BufferedRoutes implements Routes {
     private final List<String> stringTable;
     private final int NAME_ID = 0;
     private final int KIND = 1;
-    public final Structure STRUCTURE = new Structure(field(NAME_ID, U16), field(KIND, U8));
+    private final Structure STRUCTURE = new Structure(field(NAME_ID, U16), field(KIND, U8));
     private final StructuredBuffer strBuffer;
 
     public BufferedRoutes(List<String> stringTable, ByteBuffer buffer) {

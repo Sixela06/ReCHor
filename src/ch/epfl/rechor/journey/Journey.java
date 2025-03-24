@@ -103,8 +103,8 @@ public record Journey(List<Journey.Leg> legs) {
      * @throws IllegalArgumentException if the departure time of the i-th leg preceeds the arrival time of the
      * i-1 -ith leg
      */
-    public Journey {
-        legs = List.copyOf(legs);
+    public Journey(List<Journey.Leg> legs){
+        this.legs = List.copyOf(legs);
         Preconditions.checkArgument(!legs.isEmpty());
         // les étapes à pied alternent avec celles en transport:
         for (int i = 0; i < legs.size()-1; ++i) {
