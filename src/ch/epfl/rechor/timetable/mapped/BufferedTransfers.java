@@ -29,15 +29,22 @@ public final class BufferedTransfers implements Transfers {
             }
         }
         stationTransferIntervals = new int[tableSize];
+
+
+
         int startIndex = 0;
-        int index = 0;
         for (int i = 1; i < strBuffer.size(); i++) {
-            if (strBuffer.getU16(ARR_STATION_ID, i) != strBuffer.getU16(ARR_STATION_ID, i-1)) {
-                stationTransferIntervals[index] = PackedRange.pack(startIndex, i);
-                index++;
+            if (strBuffer.getU16(ARR_STATION_ID, i) != strBuffer.getU16(ARR_STATION_ID, i-1) || i == strBuffer.size()-1) {
+                stationTransferIntervals[strBuffer.getU16(ARR_STATION_ID, i-1)] = PackedRange.pack(startIndex, i == strBuffer.size()-1 ? i+1 : i );
                 startIndex = i;
             }
         }
+
+
+        for (int i : stationTransferIntervals) {
+            System.out.print(i + " ");
+        }
+        System.out.println();
     }
 
 
