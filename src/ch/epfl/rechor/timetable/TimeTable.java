@@ -2,7 +2,7 @@ package ch.epfl.rechor.timetable;
 
 import java.time.LocalDate;
 
-public interface TimeTable extends Indexed {
+public interface TimeTable {
     Stations stations();
     StationAliases stationAliases();
     Platforms platforms();

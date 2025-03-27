@@ -54,12 +54,12 @@ public class BufferedConnections implements Connections {
     @Override
     public int tripId(int id) {
 
-        return Bits32_24_8.unpack24(strBuffer.getU16(TRIP_POS_ID,id));
+        return Bits32_24_8.unpack24(strBuffer.getS32(TRIP_POS_ID,id));
     }
 
     @Override
     public int tripPos(int id) {
-        return Bits32_24_8.unpack8(strBuffer.getU16(TRIP_POS_ID,id));
+        return Bits32_24_8.unpack8(strBuffer.getS32(TRIP_POS_ID,id));
     }
 
     @Override
