@@ -12,7 +12,7 @@ import static ch.epfl.rechor.timetable.mapped.Structure.FieldType.S32;
 import static ch.epfl.rechor.timetable.mapped.Structure.FieldType.U16;
 import static ch.epfl.rechor.timetable.mapped.Structure.field;
 
-public class BufferedConnections implements Connections {
+public final class BufferedConnections implements Connections {
 
     private final StructuredBuffer strBuffer;
     public final IntBuffer intBuffer;
