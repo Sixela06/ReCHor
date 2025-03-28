@@ -24,7 +24,7 @@ public interface TimeTable {
         if(isStationId(stopId)){
             a = stopId;
         }else{
-            a = stopId - stations().size();
+            a = platforms().stationId(stopId-stations().size());
                 }
 
 
