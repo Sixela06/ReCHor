@@ -17,7 +17,6 @@ public interface TimeTable {
 
     default boolean isPlatformId(int stopId){
         return !(0<=stopId && stopId < stations().size());
-
     }
 
     default int stationId(int stopId){

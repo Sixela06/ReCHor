@@ -20,11 +20,12 @@ public record Profile(TimeTable timeTable, LocalDate date, int arrStationId, Lis
 
     /**
      *
-     * @return
+     * @return all the connections for the date of the profile
      */
     public Connections connections() {
         return timeTable.connectionsFor(date);
     }
+
 
     public Trips trips() {
         return timeTable.tripsFor(date);

@@ -200,10 +200,6 @@ class TimeTableTest {
             };
         }
 
-        @Override
-        public int size() {
-            return 0;
-        }
     }
 
     private static final class FakeStations implements Stations {

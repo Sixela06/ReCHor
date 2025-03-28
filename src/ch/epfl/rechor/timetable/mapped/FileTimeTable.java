@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -21,7 +22,7 @@ public record FileTimeTable(Path directory, List<String> stringTable, Stations s
 
     public static TimeTable in(Path directory) throws IOException {
         Path stringsPath = directory.resolve("strings.txt");
-        List<String> stringList = List.copyOf(Files.readAllLines(stringsPath));
+        List<String> stringList = List.copyOf(Files.readAllLines(stringsPath, StandardCharsets.ISO_8859_1));
 
         ByteBuffer byteBufferStations;
         try (FileChannel canalStations = FileChannel.open(directory.resolve("stations.bin"))) {
@@ -58,7 +59,7 @@ public record FileTimeTable(Path directory, List<String> stringTable, Stations s
 
     @Override
     public Trips tripsFor(LocalDate date) {
-        Path directory = Path.of(date.format(DateTimeFormatter.ISO_DATE_TIME));
+        Path directory = directory().resolve(date.format(DateTimeFormatter.ISO_DATE));
         ByteBuffer byteBufferTrips;
 
         try(FileChannel canalTrips = FileChannel.open(directory.resolve("trips.bin")))
@@ -74,7 +75,8 @@ public record FileTimeTable(Path directory, List<String> stringTable, Stations s
 
     @Override
     public Connections connectionsFor(LocalDate date) {
-        Path directory = Path.of(date.format(DateTimeFormatter.ISO_DATE_TIME));
+        Path directory = directory().resolve(date.format(DateTimeFormatter.ISO_DATE));
+
         ByteBuffer byteBufferConnections;
 
         try(FileChannel canalConnections = FileChannel.open(directory.resolve("connections.bin")))
