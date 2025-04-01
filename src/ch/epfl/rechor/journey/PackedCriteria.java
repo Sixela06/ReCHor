@@ -8,7 +8,7 @@ public abstract class PackedCriteria {
      * packs an arrival time, the number of changes and a payload into a {@code long}
      * @param arrMins the arrival time in minutes
      * @param changes the number of changes
-     * @param payload
+     * @param payload a payload
      * @return a {@code long} containing the arrival time, the number of changes and a paylaod
      */
     public static long pack(int arrMins, int changes, int payload){
@@ -22,7 +22,7 @@ public abstract class PackedCriteria {
 
     /**
      * Checks if the criteria has a non-null departure time
-     * @param criteria
+     * @param criteria a {@code long} containing a departure time (optional), an arrival time, the number of changes and a payload
      * @return {@code true}  if the criteria has a departure time.
      * {@code false} otherwise
      */
@@ -32,7 +32,7 @@ public abstract class PackedCriteria {
 
     /**
      * Gets the departure time packed in the criteria of type {@code long}
-     * @param criteria
+     * @param criteria a {@code long} containing a departure time (optional), an arrival time, the number of changes and a payload
      * @return the departure time in minutes
      * @throws IllegalArgumentException if the {@param criteria} passed does not have a departure time.
      */
@@ -43,7 +43,7 @@ public abstract class PackedCriteria {
 
     /**
      * Gets the arrival time packed in the criteria of type {@code long}
-     * @param criteria
+     * @param criteria a {@code long} containing a departure time (optional), an arrival time, the number of changes and a payload
      * @return the arrival time in minutes
      */
     public static int arrMins(long criteria){
@@ -52,7 +52,7 @@ public abstract class PackedCriteria {
 
     /**
      * Gets the number of changes in the criteria of type {@code long}
-     * @param criteria
+     * @param criteria a {@code long} containing a departure time (optional), an arrival time, the number of changes and a payload
      * @return the number of changes
      */
     public static int changes(long criteria){
@@ -61,7 +61,7 @@ public abstract class PackedCriteria {
 
     /**
      * Gets the payload attached to the criteria
-     * @param criteria
+     * @param criteria a {@code long} containing a departure time (optional), an arrival time, the number of changes and a payload
      * @return a payload of type {@code int}
      */
     public static int payload(long criteria){
@@ -71,8 +71,8 @@ public abstract class PackedCriteria {
     /**
      * Checks if criteria1 dominates or is equal to criteria 2
      *
-     * @param criteria1
-     * @param criteria2
+     * @param criteria1 a {@code long} containing a departure time (optional), an arrival time, the number of changes and a payload
+     * @param criteria2 a {@code long} containing a departure time (optional), an arrival time, the number of changes and a payload
      * @return {@code true} if criteria 1 dominates or is equal to criteria 2 {@code false} otherwise
      */
     public static boolean dominatesOrIsEqual(long criteria1, long criteria2){
@@ -86,7 +86,7 @@ public abstract class PackedCriteria {
 
     /**
      *
-     * @param criteria
+     * @param criteria a {@code long} containing a departure time (optional), an arrival time, the number of changes and a payload
      * @return the same {@code long} as {@code criteria} but without the departure minutes
      */
     public static long withoutDepMins(long criteria){
@@ -96,8 +96,8 @@ public abstract class PackedCriteria {
 
     /**
      *
-     * @param criteria
-     * @param depMins1
+     * @param criteria a {@code long} containing a departure time (optional), an arrival time, the number of changes and a payload
+     * @param depMins1 the departure time to be stored
      * @return returns the same {@code long} as {@code criteria} but with the departure minutes packed
      */
     public static long withDepMins(long criteria, int depMins1){
@@ -108,7 +108,7 @@ public abstract class PackedCriteria {
 
     /**
      *
-     * @param criteria
+     * @param criteria a {@code long} containing a departure time (optional), an arrival time, the number of changes and a payload
      * @return the same criteria but with 1 more change
      */
     public static long withAdditionalChange(long criteria){
@@ -118,9 +118,9 @@ public abstract class PackedCriteria {
 
     /**
      *
-     * @param criteria
-     * @param payload1
-     * @return a {@code long} with the same criteria but with a payload packed in the 32LSB
+     * @param criteria a {@code long} containing a departure time (optional), an arrival time, the number of changes and a payload
+     * @param payload1 the payload to be packed
+     * @return a {@code long} with the same criteria but with the payload {@code payload1} packed in the 32LSB
      */
     public static long withPayload(long criteria, int payload1){
         return ((((long)criteria>>>32)<<32)| (long) payload1 & 0xFFFFFFFFL);

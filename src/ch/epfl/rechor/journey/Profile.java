@@ -9,7 +9,13 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-
+/**
+ * a Profile contains all the ParetoFont to go to its specified arrival station from all the stations at a given day.
+ * @param timeTable
+ * @param date
+ * @param arrStationId
+ * @param stationFront
+ */
 public record Profile(TimeTable timeTable, LocalDate date, int arrStationId, List<ParetoFront>  stationFront) {
     public Profile(TimeTable timeTable, LocalDate date, int arrStationId, List<ParetoFront> stationFront){
         this.stationFront = List.copyOf(stationFront);
@@ -26,14 +32,17 @@ public record Profile(TimeTable timeTable, LocalDate date, int arrStationId, Lis
         return timeTable.connectionsFor(date);
     }
 
-
+    /**
+     *
+     * @return all the trips for the date of the profile
+     */
     public Trips trips() {
         return timeTable.tripsFor(date);
     }
 
     /**
-     *
-     * @param stationId
+     * Gets the ParetoFront corresponding to the station
+     * @param stationId the id of the station
      * @throws IndexOutOfBoundsException if the index is invalid
      * @return the Pareto Front corresponding to the stationId
      */
@@ -41,7 +50,9 @@ public record Profile(TimeTable timeTable, LocalDate date, int arrStationId, Lis
         return stationFront.get(stationId);
     }
 
-
+    /**
+     * Builds a Profile
+     */
     public final static class Builder{
         private ParetoFront.Builder[] stationFrontBuidlers;
         private ParetoFront.Builder[] tripFrontBuidlers;
@@ -56,7 +67,12 @@ public record Profile(TimeTable timeTable, LocalDate date, int arrStationId, Lis
             tripFrontBuidlers = new ParetoFront.Builder[timeTable.tripsFor(date).size()];
         }
 
-
+        /**
+         *
+         * @param stationId
+         * @return
+         * @throws IndexOutOfBoundsException
+         */
         public ParetoFront.Builder forStation(int stationId) throws IndexOutOfBoundsException{
             return stationFrontBuidlers[stationId];
         }

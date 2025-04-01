@@ -7,6 +7,10 @@ public class ParetoFront {
     public static ParetoFront EMPTY = new ParetoFront(new long[0]);
     private long[] paretoFrontTuples;
 
+    /**
+     * Creates a paretoFront with the list of tuples given
+     * @param criterias a list of criteria
+     */
     private ParetoFront(long[] criterias) {
         paretoFrontTuples = criterias;
     }
@@ -21,8 +25,8 @@ public class ParetoFront {
 
     /**
      *
-     * @param arrMins
-     * @param changes
+     * @param arrMins the arrival time of the desired tuple
+     * @param changes the number of changes of the desired tuple
      * @return the {@code long} packed criteria containing the specified departure and arrival times
      */
     public long get(int arrMins, int changes){
@@ -36,8 +40,8 @@ public class ParetoFront {
     }
 
     /**
-     * All packed crtierias in accepts the {@code LongConsumer} action
-      * @param action
+     * All tuples in the ParetoFront accepts the {@code LongConsumer} action
+      * @param action the {@code LongConsumer} action to be accetped
      */
     public void forEach(LongConsumer action){
         for (long l : paretoFrontTuples) {
@@ -65,22 +69,46 @@ public class ParetoFront {
      */
     public final static class Builder {
         private long[] currentParetoFrontTuples;
+
+        /**
+         * Initialises a ParetoFront Builder
+         */
         public Builder(){
             currentParetoFrontTuples = new long[0];
         }
+
+        /**
+         * Copies the builder in argument
+         * @param that the builder to be copied
+         */
         public Builder(Builder that){
             currentParetoFrontTuples = that.currentParetoFrontTuples.clone();
         }
 
+        /**
+         * Checks if the builder is empty (contains no tuples)
+         * @return {@code true} is the builder is empty. {@code false} otherwise.
+         */
         public boolean isEmpty(){
             return currentParetoFrontTuples.length == 0;
         }
 
+        /**
+         * Clears the builder
+         * @return the builder for method chaining
+         */
         public Builder clear(){
             currentParetoFrontTuples = new long[0];
             return this;
         }
 
+        /**
+         * Adds a packed tuple to the ParetoFront in construction.
+         * A tuple will only be added to the ParetoFront in construction if it is not dominated by any other tuple currently in the ParetoFront.
+         * If the newly added tuple dominates any other tuple already present, the dominated tuples will be removed.
+         * @param packedTuple the tuple to be added to the ParetoFront.
+         * @return the builder for method chaining.
+         */
         public Builder add(long packedTuple){
             if (isEmpty()){
                 currentParetoFrontTuples = new long[] {packedTuple};
@@ -118,26 +146,56 @@ public class ParetoFront {
             return this;
         }
 
+        /**
+         * Adds a tuple containing the given values to the ParetoFront in construction.
+         * A tuple will only be added to the ParetoFront in construction if it is not dominated by any other tuple currently in the ParetoFront.
+         * If the newly added tuple dominates any other tuple already present, the dominated tuples will be removed.
+         * @param arrMins the arrival time in minutes from the origin
+         * @param changes the number of changes
+         * @param payload the payload attached to the tuple
+         * @return the builder for method chaining
+         */
         public Builder add(int arrMins, int changes, int payload){
             return add(PackedCriteria.pack(arrMins, changes, payload));
         }
 
+        /**
+         * Adds all the tuples of the builder in argument to the builder
+         * A tuple will only be added to the ParetoFront in construction if it is not dominated by any other tuple currently in the ParetoFront.
+         * If the newly added tuple dominates any other tuple already present, the dominated tuples will be removed.
+         * @param that the builder containing the tuples to be added
+         * @return the builder for method chaining
+         */
         public Builder addAll(Builder that){
             that.forEach(value -> add(value));
             return this;
         }
 
+        /**
+         * Builds the ParetoFront of the Builder
+         * @return the ParetoFront containing all tuples of the Builder
+         */
         public ParetoFront build(){
             return new ParetoFront(currentParetoFrontTuples.clone());
         }
 
-
+        /**
+         * All tuples in the ParetoFront Builder accepts the {@code LongConsumer} action
+         * @param action the {@code LongConsumer} action to be accetped
+         */
         public void forEach(LongConsumer action){
             for (long l : currentParetoFrontTuples) {
                 action.accept(l);
             }
         }
 
+        /**
+         * Checks if, for all elements of {@code that} Builder, there exists an element of the Builder that dominates it
+         * , after applying the given departure time.
+         * @param that the Builder being checked
+         * @param depMins the departure time to be applied
+         * @return the builder for method chaining
+         */
         public boolean fullyDominates(Builder that, int depMins){
             for (long thatL: that.currentParetoFrontTuples){
                 boolean temp = false;

@@ -97,7 +97,7 @@ public record Journey(List<Journey.Leg> legs) {
     /**
      * Creates a journey
      *
-     * @param legs
+     * @param legs - list of Leg composing the journey
      * @throws IllegalArgumentException if the legs in legs do not alternate between
      * leg.Foot and leg.Transport
      * @throws IllegalArgumentException if the departure time of the i-th leg preceeds the arrival time of the

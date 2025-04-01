@@ -11,6 +11,14 @@ import java.util.Comparator;
 import java.util.List;
 
 public abstract class JourneyExtractor {
+
+
+    /**
+     * Gets all the optimal journeys from a departure station for a given profile
+     * @param profile the profile from which will be extracted the journeys
+     * @param depStationId the departure station id
+     * @return a List of {@code Journey} sorted by increasing departure times and then by increasing arrival times.
+     */
     public static List<Journey> journeys(Profile profile, int depStationId){
         ParetoFront pf = profile.forStation(depStationId);
 
