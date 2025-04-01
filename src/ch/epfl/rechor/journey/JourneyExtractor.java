@@ -25,20 +25,31 @@ public abstract class JourneyExtractor {
 
             long currentCriteria = criteria;
             int connectionId = Bits32_24_8.unpack24(PackedCriteria.payload(currentCriteria));
+            int firstConnectionDepStation = timeTable.stationId(profile.connections().depStopId(connectionId));
+            if (depStationId != timeTable.stationId(firstConnectionDepStation)) {
+                LocalDateTime initLegDepTime = profile.date().atStartOfDay().plusMinutes(PackedCriteria.depMins(criteria));
+                journey.add(
+                    new Journey.Leg.Foot(
+                            new Stop(timeTable.stations().name(depStationId), null, timeTable.stations().longitude(depStationId), timeTable.stations().longitude(depStationId)),
+                            initLegDepTime,
+                            new Stop(timeTable.stations().name(firstConnectionDepStation), timeTable.platformName(profile.connections().depStopId(connectionId)), timeTable.stations().longitude(firstConnectionDepStation), timeTable.stations().longitude(firstConnectionDepStation)),
+                            initLegDepTime.plusMinutes(timeTable.transfers().minutesBetween(depStationId, firstConnectionDepStation))
+                    )
+                );
+            }
 
-//            if (depStationId != timeTable.stationId(profile.connections().depStopId(connectionId))){
-//
-//            }
+            int arrStopId = 0;
+            int arrStationId = 0;
 
             for (int i = 0; i < PackedCriteria.changes(criteria)+1; i++){
 
-                int depMins = PackedCriteria.depMins(currentCriteria);
-                LocalDateTime depTime = LocalDateTime.of(profile.date(), LocalTime.of(depMins/60, depMins%60));
 
 
                 String depStationName = timeTable.stations().name(depStationId);
 
                 connectionId = Bits32_24_8.unpack24(PackedCriteria.payload(currentCriteria));
+                int depMins = PackedCriteria.depMins(currentCriteria);
+                LocalDateTime depTime = profile.date().atStartOfDay().plusMinutes(profile.connections().depMins(connectionId));
                 int depStopId = profile.connections().depStopId(connectionId);
                 int depStationId_c = timeTable.stationId(depStopId);
                 String depStationName_c = timeTable.stations().name(depStationId_c);
@@ -50,9 +61,8 @@ public abstract class JourneyExtractor {
                 int intermediateStops = Bits32_24_8.unpack8(PackedCriteria.payload(currentCriteria));
 
                 List<Journey.Leg.IntermediateStop> intermediateStopsList = new ArrayList<>();
-                int arrStopId = profile.connections().arrStopId(connectionId);
-                int arrStationId = timeTable.stationId(arrStopId);
-//              int depStopId = profile.connections().depStopId(arrStopId);
+                arrStopId = profile.connections().arrStopId(connectionId);
+                arrStationId = timeTable.stationId(arrStopId);
                 int depStationId2 = timeTable.stationId(depStopId);
 
                 Stop depStop = new Stop(timeTable.stations().name(depStationId2), timeTable.platformName(depStopId), timeTable.stations().longitude(depStationId2), timeTable.stations().latitude(depStationId2));
@@ -76,9 +86,10 @@ public abstract class JourneyExtractor {
 
                 }
 
-                LocalDateTime arrTime = LocalDateTime.of(profile.date(), LocalTime.of(profile.connections().arrMins(connectionId)/60, profile.connections().arrMins(connectionId)%60 ));
+                LocalDateTime arrTime = profile.date().atStartOfDay().plusMinutes(profile.connections().arrMins(connectionId));
 
                 Stop arrStop = new Stop(timeTable.stations().name(arrStationId), timeTable.platformName(arrStopId), timeTable.stations().longitude(arrStationId), timeTable.stations().latitude(arrStationId));
+
 
                 journey.add(new Journey.Leg.Transport(depStop, depTime, arrStop, arrTime, intermediateStopsList, timeTable.routes().vehicle( profile.trips().routeId(profile.connections().tripId(connectionId))), timeTable.routes().name( profile.trips().routeId(profile.connections().tripId(connectionId))) , profile.trips().destination(profile.connections().tripId(connectionId))));
                 // get the next tuple
@@ -93,14 +104,33 @@ public abstract class JourneyExtractor {
                     int nextStopId = profile.connections().depStopId(packedConnection);
                     Stop nextStop = new Stop(timeTable.stations().name(timeTable.stationId(nextStopId)), timeTable.platformName(nextStopId), timeTable.stations().longitude(timeTable.stationId(nextStopId)), timeTable.stations().latitude(timeTable.stationId(nextStopId)));
 
-                    journey.add(new Journey.Leg.Foot(arrStop, arrTime, nextStop, arrTime.plusMinutes(0)));
+                    journey.add(new Journey.Leg.Foot(arrStop, arrTime, nextStop, arrTime.plusMinutes(timeTable.transfers().minutesBetween(arrStationId, timeTable.stationId(nextStopId)))));
                 }
 
 
-
-
             }
-            System.out.println(journey);
+
+            if (arrStationId != profile.arrStationId()){
+                LocalDateTime lastLegDepTime = journey.getLast().arrTime();
+                journey.add(
+                        new Journey.Leg.Foot(
+                                new Stop(timeTable.stations().name(arrStationId), timeTable.platformName(arrStopId), timeTable.stations().longitude(arrStationId), timeTable.stations().latitude(arrStationId)),
+                                lastLegDepTime,
+                                new Stop(timeTable.stations().name(profile.arrStationId()), null, timeTable.stations().longitude(profile.arrStationId()), timeTable.stations().latitude(profile.arrStationId())),
+                                lastLegDepTime.plusMinutes(timeTable.transfers().minutesBetween(arrStationId, timeTable.stationId(arrStationId)))
+                        )
+                );
+            }
+
+
+
+
+
+
+
+
+
+
             journeys.add(new Journey(journey));
 
         });

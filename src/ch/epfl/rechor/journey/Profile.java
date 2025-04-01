@@ -53,7 +53,7 @@ public record Profile(TimeTable timeTable, LocalDate date, int arrStationId, Lis
             this.date = date;
             this.arrStationId = arrStationId;
             stationFrontBuidlers = new ParetoFront.Builder[timeTable.stations().size()];
-            tripFrontBuidlers = new ParetoFront.Builder[timeTable.routes().size()];
+            tripFrontBuidlers = new ParetoFront.Builder[timeTable.tripsFor(date).size()];
         }
 
 
