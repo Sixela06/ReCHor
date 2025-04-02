@@ -89,9 +89,9 @@ class BufferedTransfersTest {
         var t = new BufferedTransfers(TRANSFERS);
 
         for (var i = 0; i < STATIONS_COUNT; i += 1) {
-            System.out.println(i);
+            //System.out.println(i);
             var expArrivingAt = PackedRange.pack(i * STATIONS_COUNT, (i + 1) * STATIONS_COUNT);
-            System.out.println("id: " + ARR_STATIONS.get(i));
+            //System.out.println("id: " + ARR_STATIONS.get(i));
             assertEquals(expArrivingAt, t.arrivingAt(ARR_STATIONS.get(i)));
 
         }

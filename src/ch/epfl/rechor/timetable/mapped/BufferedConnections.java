@@ -15,13 +15,13 @@ import static ch.epfl.rechor.timetable.mapped.Structure.field;
 public final class BufferedConnections implements Connections {
 
     private final StructuredBuffer strBuffer;
-    public final IntBuffer intBuffer;
-    public final int DEP_STOP_ID = 0;
-    public final int DEP_MINUTES = 1;
-    public final int ARR_STOP_ID = 2;
-    public final int ARR_MINUTES = 3;
-    public final int TRIP_POS_ID = 4;
-    public final Structure STRUCTURE_BUFFER = new Structure(field(DEP_STOP_ID,U16),field(DEP_MINUTES,U16),field(ARR_STOP_ID,U16),field(ARR_MINUTES,U16),field(TRIP_POS_ID,S32));
+    private final IntBuffer intBuffer;
+    private final static int DEP_STOP_ID = 0;
+    private final static int DEP_MINUTES = 1;
+    private final static int ARR_STOP_ID = 2;
+    private final static int ARR_MINUTES = 3;
+    private final static int TRIP_POS_ID = 4;
+    private final static Structure STRUCTURE_BUFFER = new Structure(field(DEP_STOP_ID,U16),field(DEP_MINUTES,U16),field(ARR_STOP_ID,U16),field(ARR_MINUTES,U16),field(TRIP_POS_ID,S32));
 
 
     public BufferedConnections(ByteBuffer buffer, ByteBuffer succBuffer){

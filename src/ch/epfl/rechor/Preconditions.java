@@ -5,7 +5,7 @@ public final class Preconditions {
 
     /**
      *
-     * @param shouldBeTrue
+     * @param shouldBeTrue the condition that should be true
      * @throws IllegalArgumentException if {@code shouldBeTrue} is false
      */
     public static void checkArgument(boolean shouldBeTrue){

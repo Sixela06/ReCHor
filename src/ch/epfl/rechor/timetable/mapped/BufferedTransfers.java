@@ -19,6 +19,10 @@ public final class BufferedTransfers implements Transfers {
     private final Structure STRUCTURE = new Structure(field(DEP_STATION_ID, U16), field(ARR_STATION_ID, U16), field(TRANSFER_MINUTES, U8));
     private final int[] stationTransferIntervals;
 
+    /**
+     * Builds an instance giving access to the flattened data of the buffer
+     * @param buffer the buffer containing the flattened data
+     */
     public BufferedTransfers(ByteBuffer buffer) {
         this.strBuffer = new StructuredBuffer(STRUCTURE,buffer);
 
@@ -31,7 +35,6 @@ public final class BufferedTransfers implements Transfers {
         stationTransferIntervals = new int[tableSize];
 
 
-
         int startIndex = 0;
         for (int i = 1; i < strBuffer.size(); i++) {
             if (strBuffer.getU16(ARR_STATION_ID, i) != strBuffer.getU16(ARR_STATION_ID, i-1) || i == strBuffer.size()-1) {
@@ -39,12 +42,6 @@ public final class BufferedTransfers implements Transfers {
                 startIndex = i;
             }
         }
-
-
-        for (int i : stationTransferIntervals) {
-            System.out.print(i + " ");
-        }
-        System.out.println();
     }
 
 

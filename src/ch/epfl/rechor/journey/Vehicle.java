@@ -3,6 +3,9 @@ package ch.epfl.rechor.journey;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Represents the different vehicles in the transport network
+ */
 public enum Vehicle {
     TRAM,
     METRO,

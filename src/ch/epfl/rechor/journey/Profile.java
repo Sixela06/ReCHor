@@ -68,27 +68,52 @@ public record Profile(TimeTable timeTable, LocalDate date, int arrStationId, Lis
         }
 
         /**
-         *
-         * @param stationId
-         * @return
+         * Gets the ParetoFront Builder associated to the specified station.
+         * The ParetoFront Builder is the builder of the ParetoFront of all journeys going from the specified station
+         * to the arrival station of the profile.
+         * @param stationId the id of the station
+         * @return the ParetoFront Builder of the station. null if setForStation has never been called for the stationId
          * @throws IndexOutOfBoundsException
          */
         public ParetoFront.Builder forStation(int stationId) throws IndexOutOfBoundsException{
             return stationFrontBuidlers[stationId];
         }
 
+        /**
+         * Sets a ParetoFront Builder to the specified station
+         * @param stationId the id of the station
+         * @param builder the ParetoFront Builder to add
+         * @throws IndexOutOfBoundsException if the stationId does not exist
+         */
         public void setForStation(int stationId, ParetoFront.Builder builder) throws IndexOutOfBoundsException{
             stationFrontBuidlers[stationId] = builder;
         }
 
+        /**
+         * returns the ParetoFront Builder of associated to the specified trip
+         * The ParetoFront Builder is the builder of the ParetoFront starting from the trip to the profile arrival station
+         *
+         * @param tripId the id of the trip
+         * @return the ParetoFront Builder associated to the trip. Null if setForTrip has never been called for the tripId.
+         */
         public ParetoFront.Builder forTrip(int tripId){
             return tripFrontBuidlers[tripId];
         }
 
+        /**
+         * Sets a ParetoFront Builder to the specified trip
+         * @param tripId the id of the trip
+         * @param builder the builder to be added
+         * @throws IndexOutOfBoundsException if the tripId is invalid
+         */
         public void setForTrip(int tripId, ParetoFront.Builder builder) throws IndexOutOfBoundsException{
             tripFrontBuidlers[tripId] = builder;
         }
 
+        /**
+         * Builds the profile with the builder's ParetoFront corresponding to all the stations
+         * @return a simple profile
+         */
         public Profile build(){
             List<ParetoFront> stationFronts = new ArrayList<>();
             for (ParetoFront.Builder builder : stationFrontBuidlers) {

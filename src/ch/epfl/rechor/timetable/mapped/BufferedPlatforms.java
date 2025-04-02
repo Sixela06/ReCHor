@@ -13,11 +13,14 @@ public final class BufferedPlatforms implements Platforms {
 
     private final List<String> stringTable;
     private final StructuredBuffer strBuffer;
-    public final int NAME_ID = 0;
-    public final int STATION_ID = 1;
-    public final Structure STRUCTURE = new Structure(field(NAME_ID,U16),field(STATION_ID,U16));
-    public final double CONVERTOR = 360/(scalb(1,32));
-
+    private static final int NAME_ID = 0;
+    private static final int STATION_ID = 1;
+    private static final Structure STRUCTURE = new Structure(field(NAME_ID,U16),field(STATION_ID,U16));
+    /**
+     * Builds an instance giving access to the flattened data of the buffer using the stringTable to get the value referenced by the buffer's data
+     * @param stringTable the stringtable used as the reference
+     * @param buffer the buffer containing the flattened data
+     */
     public BufferedPlatforms(List<String> stringTable, ByteBuffer buffer){
         this.stringTable = List.copyOf(stringTable);
         this.strBuffer = new StructuredBuffer(STRUCTURE,buffer);

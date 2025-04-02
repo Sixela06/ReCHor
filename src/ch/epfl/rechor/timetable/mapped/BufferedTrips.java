@@ -18,6 +18,11 @@ public class BufferedTrips implements Trips {
     public final int DESTINATION_ID = 1;
     public final Structure STRUCTURE = new Structure(field(ROUTE_ID,U16),field(DESTINATION_ID,U16));
 
+    /**
+     * Builds an instance giving access to the flattened data of the buffer using the stringTable to get the value referenced by the buffer's data
+     * @param stringTable the stringtable used as the reference
+     * @param buffer the buffer containing the flattened data
+     */
     public BufferedTrips(List<String> stringTable, ByteBuffer buffer){
         this.stringTable = List.copyOf(stringTable);
         this.strBuffer = new StructuredBuffer(STRUCTURE,buffer);

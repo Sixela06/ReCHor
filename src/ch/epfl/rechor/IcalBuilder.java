@@ -30,7 +30,7 @@ public final class IcalBuilder {
 
     /**
      *
-     * @param text
+     * @param text the text to be formatted
      * @return the same text but with a CRLF and a space after every 75 characters
      */
     private String formatICalText(String text){
@@ -44,8 +44,8 @@ public final class IcalBuilder {
 
     /**
      * adds a line to the current Component in construction with the specified {@code Name} and {@code Value}
-     * @param name
-     * @param value
+     * @param name the name of the event
+     * @param value the value attached to the event
      * @return this builder for method chaining
      */
     public IcalBuilder add(Name name, String value){
@@ -55,38 +55,25 @@ public final class IcalBuilder {
 
     /**
      * adds a line to the current Component in construction with the specified {@code Name} and {@code dateTime}
-     * @param name
-     * @param dateTime
+     * @param name the name of the event
+     * @param dateTime the dateTime attached to the event
      * @return this builder for method chaining
      */
     public IcalBuilder add(Name name, LocalDateTime dateTime){
-        String month = ""+dateTime.getMonthValue();
-        String day = ""+dateTime.getDayOfMonth();
-        String hour = ""+dateTime.getHour();
-        String minute = ""+dateTime.getMinute();
-        String second = ""+dateTime.getSecond();
-        if (dateTime.getMonthValue() < 10){
-            month = "0"+dateTime.getMonthValue();
-        }
-        if (dateTime.getDayOfMonth() < 10){
-            day = "0"+dateTime.getDayOfMonth();
-        }
-        if (dateTime.getHour() < 10){
-            hour = "0"+dateTime.getHour();
-        }
-        if (dateTime.getMinute() < 10){
-            minute = "0"+dateTime.getMinute();
-        }
-        if (dateTime.getSecond() < 10){
-            second = "0"+dateTime.getSecond();
-        }
+
+        String month = (dateTime.getMonthValue() < 10) ? "0"+dateTime.getMonthValue() : ""+dateTime.getMonthValue();
+        String day = (dateTime.getDayOfMonth() < 10) ? "0"+dateTime.getDayOfMonth():""+dateTime.getDayOfMonth();
+        String hour = (dateTime.getHour() < 10) ? "0"+dateTime.getHour() :""+dateTime.getHour();
+        String minute = (dateTime.getMinute() < 10) ? "0"+dateTime.getMinute() : ""+dateTime.getMinute();
+        String second = (dateTime.getSecond() < 10) ? "0"+dateTime.getSecond() : ""+dateTime.getSecond();
+
         sb.append(formatICalText(name.name()+":"+dateTime.getYear()+month+day+"T"+hour+minute+second));
         return this;
     }
 
     /**
      * begins the specified component
-     * @param component
+     * @param component the component to Begin
      * @return this builder for method chaining
      */
     public IcalBuilder begin(Component component){

@@ -13,11 +13,15 @@ public final class BufferedStationAliases implements StationAliases {
 
     private final List<String> stringTable;
     private final StructuredBuffer strBuffer;
-    public final int ALIAS_ID = 0;
-    public final int STATION_NAME_ID = 1;
-    public final Structure STRUCTURE = new Structure(field(ALIAS_ID, U16), field(STATION_NAME_ID, U16));
-    public final double CONVERTOR = 360/(scalb(1,32));
+    private static final int ALIAS_ID = 0;
+    private static final int STATION_NAME_ID = 1;
+    private static final Structure STRUCTURE = new Structure(field(ALIAS_ID, U16), field(STATION_NAME_ID, U16));
 
+    /**
+     * Builds an instance giving access to the flattened data of the buffer using the stringTable to get the value referenced by the buffer's data
+     * @param stringTable the stringtable used as the reference
+     * @param buffer the buffer containing the flattened data
+     */
     public BufferedStationAliases(List<String> stringTable, ByteBuffer buffer){
         this.stringTable =  List.copyOf(stringTable);
         this.strBuffer = new StructuredBuffer(STRUCTURE,buffer);
