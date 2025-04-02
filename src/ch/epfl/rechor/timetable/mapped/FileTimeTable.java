@@ -2,8 +2,6 @@ package ch.epfl.rechor.timetable.mapped;
 
 import ch.epfl.rechor.timetable.*;
 
-import javax.swing.plaf.metal.MetalIconFactory;
-import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.ByteBuffer;
@@ -14,7 +12,6 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.Map;
 
 import static java.nio.channels.FileChannel.MapMode.READ_ONLY;
 

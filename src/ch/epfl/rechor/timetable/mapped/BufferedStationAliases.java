@@ -7,7 +7,6 @@ import java.util.List;
 
 import static ch.epfl.rechor.timetable.mapped.Structure.FieldType.U16;
 import static ch.epfl.rechor.timetable.mapped.Structure.field;
-import static java.lang.Math.scalb;
 
 public final class BufferedStationAliases implements StationAliases {
 
