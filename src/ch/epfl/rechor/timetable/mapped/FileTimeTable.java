@@ -15,8 +15,23 @@ import java.util.List;
 
 import static java.nio.channels.FileChannel.MapMode.READ_ONLY;
 
+/**
+ * This recorder implements TimeTable and represents the timetable of the transports in which the flattened data are stored in multiple parameters.
+ * @param directory gives the math to the folder containing the data of TimeTable.
+ * @param stringTable gives the table of every string needed
+ * @param stations gives a buffered representation of every station
+ * @param stationAliases gives a buffered representation of every station aliases
+ * @param platforms gives a buffered representation of every platforms
+ * @param routes gives a buffered representation of every routes
+ * @param transfers gives a buffered representation of every transfer
+ */
 public record FileTimeTable(Path directory, List<String> stringTable, Stations stations, StationAliases stationAliases, Platforms platforms, Routes routes, Transfers transfers) implements TimeTable {
-
+    /**
+     * this methode returns an instance of FileTimeTable with the flattened data found in the folder that the path directory leads to.
+     * @param directory gives the directory to the folder in which the flattened data is.
+     * @return an instance of FileTimeTable
+     * @throws IOException is thrown in case of an exception in getting the folder with directory.
+     */
     public static TimeTable in(Path directory) throws IOException {
         Path stringsPath = directory.resolve("strings.txt");
         List<String> stringList = List.copyOf(Files.readAllLines(stringsPath, StandardCharsets.ISO_8859_1));

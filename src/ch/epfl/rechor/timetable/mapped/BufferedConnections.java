@@ -23,7 +23,11 @@ public final class BufferedConnections implements Connections {
     private final static int TRIP_POS_ID = 4;
     private final static Structure STRUCTURE_BUFFER = new Structure(field(DEP_STOP_ID,U16),field(DEP_MINUTES,U16),field(ARR_STOP_ID,U16),field(ARR_MINUTES,U16),field(TRIP_POS_ID,S32));
 
-
+    /**
+     * builds an instance that have access  to the flattened data of buffer (flattened connections) and succBuffer (flattened next connections)
+     * @param buffer contains a list of connections
+     * @param succBuffer contains the list next connections of buffer
+     */
     public BufferedConnections(ByteBuffer buffer, ByteBuffer succBuffer){
         this.strBuffer = new StructuredBuffer(STRUCTURE_BUFFER,buffer);
         this.intBuffer = succBuffer.asIntBuffer();
