@@ -57,7 +57,7 @@ public class ParetoFront {
             if (PackedCriteria.hasDepMins(l)){
                 sb.append(PackedCriteria.depMins(l)).append(" | ");
             }
-            sb.append(PackedCriteria.arrMins(l)).append(" | ").append(PackedCriteria.changes(l)).append("\n");
+            sb.append(PackedCriteria.arrMins(l)).append(" | ").append(PackedCriteria.changes(l)).append(" | ").append(PackedCriteria.payload(l)).append("\n");
 
         }
         return sb.toString();
@@ -221,7 +221,7 @@ public class ParetoFront {
                 if (PackedCriteria.hasDepMins(l)){
                     sb.append(PackedCriteria.depMins(l)).append(" | ");
                 }
-                sb.append(PackedCriteria.arrMins(l)).append(" | ").append(PackedCriteria.changes(l)).append("\n");
+                sb.append(PackedCriteria.arrMins(l)).append(" | ").append(PackedCriteria.changes(l)).append(" | ").append(PackedCriteria.payload(l)).append("\n");
 
             }
             return sb.toString();

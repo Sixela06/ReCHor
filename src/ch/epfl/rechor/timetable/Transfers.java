@@ -22,7 +22,8 @@ public interface Transfers extends Indexed {
      * this methode tells how long a transfer between two train stations is (in minutes)
      * @param depStationId represents the departure train station index
      * @param arrStationId represents the arrival train station index.
-     * @return returns the tikme of a transfer between the two train stations,
+     * @throws java.util.NoSuchElementException if the transfer does not exist.
+     * @return returns the time of a transfer between the two train stations,
      */
     int minutesBetween(int depStationId, int arrStationId);
 

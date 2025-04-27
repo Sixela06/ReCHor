@@ -87,19 +87,10 @@ public final class FormatterFr {
      * @return returns the textual representation fo the transport ([departure time] [name of the train station] ([name of the platforms if it has one. if it doesn't, no parenthesis]) -> [name of the arrival train station] (arr. [arrival time] [name of the platform if it has one]))
      */
     public static String formatLeg(Journey.Leg.Transport leg){
-        if(leg.depStop().platformName() != null){
-            if(leg.arrStop().platformName()!=null) {
-                return formatTime(leg.depTime()) + " " + leg.depStop().name() + " (voie " + leg.depStop().platformName() + ") → " + leg.arrStop().name() + " (arr. " + formatTime(leg.arrTime()) + " voie " + leg.arrStop().platformName() + ")";
-            }else{
-                return formatTime(leg.depTime()) + " " + leg.depStop().name() + " (voie " + leg.depStop().platformName() + ") → " + leg.arrStop().name() + " (arr. " + formatTime(leg.arrTime()) + ")";
-            }
-        }else{
-            if(leg.arrStop().platformName()!=null) {
-                return formatTime(leg.depTime()) + " " + leg.depStop().name() + " → " + leg.arrStop().name() + " (arr. " + formatTime(leg.arrTime()) + " voie " + leg.arrStop().platformName() + ")";
-            }else{
-                return formatTime(leg.depTime()) + " " + leg.depStop().name() + " → " + leg.arrStop().name() + " (arr. " + formatTime(leg.arrTime()) + ")";
-            }
-        }
+       return formatTime(leg.depTime()) + " " + leg.depStop().name()
+               + (formatPlatformName(leg.depStop()).isEmpty() ? "" : " (" + formatPlatformName(leg.depStop()) + ")" ) + " → " + leg.arrStop().name() + " (arr. " + formatTime(leg.arrTime())
+               + (formatPlatformName(leg.arrStop()).isEmpty() ? "" : " ") + formatPlatformName(leg.arrStop()) + ")";
+
     }
 
     /**
