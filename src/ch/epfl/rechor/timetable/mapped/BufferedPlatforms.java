@@ -28,6 +28,7 @@ public final class BufferedPlatforms implements Platforms {
 
     @Override
     public String name(int id) {
+
         int platformNameStringIndex = strBuffer.getU16(NAME_ID,id);
         return stringTable.get(platformNameStringIndex);
     }

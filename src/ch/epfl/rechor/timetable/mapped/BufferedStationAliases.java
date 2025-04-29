@@ -1,5 +1,6 @@
 package ch.epfl.rechor.timetable.mapped;
 
+import ch.epfl.rechor.Preconditions;
 import ch.epfl.rechor.timetable.StationAliases;
 
 import java.nio.ByteBuffer;
@@ -28,12 +29,14 @@ public final class BufferedStationAliases implements StationAliases {
 
     @Override
     public String alias(int id) {
+        Preconditions.checkArgument(id>=0 && this.size()>id);
         int aliasStringIndex = strBuffer.getU16(ALIAS_ID,id);
         return stringTable.get(aliasStringIndex);
     }
 
     @Override
     public String stationName(int id) {
+        Preconditions.checkArgument((id>=0 && this.size()>id));
         int stationNameStringIndex = strBuffer.getU16(STATION_NAME_ID,id);
         return stringTable.get(stationNameStringIndex);
     }
