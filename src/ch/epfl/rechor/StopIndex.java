@@ -1,0 +1,83 @@
+package ch.epfl.rechor;
+
+import ch.epfl.rechor.journey.Stop;
+
+import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+
+public final class StopIndex {
+    private final List<String> stopNames;
+    private final Map<String, String> altNames;
+    private static final String CHARS_WITH_ALTERNATIVES = "[caeiou]";
+    private static final Map<Character, String> CHARS_ALTERNATIVE = Map.of('c', "[cç]",
+                                                        'a', "[aáàâä]",
+                                                        'e', "[eéèêë]",
+                                                        'i', "[iíìîï]",
+                                                        'o', "[oóòôö]",
+                                                        'u', "[uúùûü]");
+
+    public StopIndex(List<String> stopNames, Map<String, String> altNames ) {
+        this.stopNames = List.copyOf(stopNames);
+        this.altNames = Map.copyOf(altNames);
+
+    }
+
+
+    public List<String> stopsMatching(String request, int maxOutput){
+        //split the request in a list
+        String[] subRequests = request.split(" ");
+
+
+        //for each subrequest create a pattern
+        //first check if there are any caps and then make a pattern
+
+        List<Pattern> patterns = new ArrayList<>();
+        for (String sr : subRequests) {
+            int flag = (Pattern.compile("[A-Z]").matcher(sr).find() ? 0 : (Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE) );
+            StringBuilder patternString = new StringBuilder();
+            Arrays.stream(Pattern.compile(CHARS_WITH_ALTERNATIVES).splitWithDelimiters(sr, sr.length()))
+                    .filter(s -> !s.isEmpty())
+                    .forEach(s -> patternString.append(s.length() == 1 && CHARS_ALTERNATIVE.containsKey(s.charAt(0)) ? CHARS_ALTERNATIVE.get(s.charAt(0)) : Pattern.quote(s) ));
+            patterns.add(Pattern.compile(patternString.toString(), flag));
+        }
+
+        Set<String> allNames = new HashSet<>(stopNames);
+        allNames.addAll(altNames.keySet());
+        //check all the strings in stopNames and assign a score to each and sort.
+        return allNames.stream()
+                .sorted( (s1,s2) -> Integer.compare(evaluateScore(s2, patterns), evaluateScore(s1, patterns)))
+                .limit(maxOutput)
+                .filter(s -> evaluateScore(s, patterns) != 0)
+                .map(s -> altNames.getOrDefault(s, s))
+                .toList();
+
+    }
+
+
+
+    private int evaluateScore(String name, List<Pattern> subRequests){
+
+        List<Integer> scores = subRequests.stream().map(sr -> {
+            Matcher matcher = sr.matcher(name);
+            if (matcher.find()) {
+                int startIndex = matcher.start();
+                int endIndex = matcher.end();
+                int length = endIndex-startIndex;
+                int multiplier = ((startIndex == 0 || !Character.isLetter(name.charAt(startIndex-1))) ? 4 : 1 )
+                                * ((endIndex == name.length() || !Character.isLetter(name.charAt(endIndex))) ? 2 : 1 );
+
+                return (length*100/name.length())*multiplier;
+            }
+            return 0;
+
+        }).toList();
+
+        return scores.contains(0) ? 0 : scores.stream().mapToInt(i -> i).sum();
+
+
+    }
+
+
+}
