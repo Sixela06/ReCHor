@@ -1,6 +1,7 @@
 package ch.epfl.rechor.timetable;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 
 public class CachedTimeTable implements TimeTable{
 
@@ -17,7 +18,8 @@ public class CachedTimeTable implements TimeTable{
     private final TimeTable underlyingTimetable;
     private Connections connections;
     private Trips trips;
-    private LocalDate localDate;
+    private LocalDate tripLocalDate;
+    private LocalDate connectionLocalDate;
 
 
     public CachedTimeTable(TimeTable timeTable){
@@ -51,8 +53,8 @@ public class CachedTimeTable implements TimeTable{
 
     @Override
     public Trips tripsFor(LocalDate date) {
-        if (localDate==null|!date.equals(localDate)){
-            localDate = date;
+        if (!date.equals(tripLocalDate)){
+            tripLocalDate = date;
             trips = underlyingTimetable.tripsFor(date);
         }
         return trips;
@@ -61,8 +63,8 @@ public class CachedTimeTable implements TimeTable{
 
     @Override
     public Connections connectionsFor(LocalDate date) {
-        if (localDate==null | !date.equals(localDate)){
-            localDate = date;
+        if (!date.equals(connectionLocalDate)){
+            connectionLocalDate = date;
             connections = underlyingTimetable.connectionsFor(date);
         }
         return connections;
