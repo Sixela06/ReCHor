@@ -1,5 +1,6 @@
 package ch.epfl.rechor.journey;
 
+import ch.epfl.rechor.timetable.CachedTimeTable;
 import ch.epfl.rechor.timetable.Stations;
 import ch.epfl.rechor.timetable.TimeTable;
 import ch.epfl.rechor.timetable.mapped.FileTimeTable;
@@ -46,7 +47,7 @@ public class MyRouterTest {
         long tStart = System.nanoTime();
 
         TimeTable timeTable =
-                FileTimeTable.in(Path.of("timetable"));
+                new CachedTimeTable(FileTimeTable.in(Path.of("timetable")));
         Stations stations = timeTable.stations();
         LocalDate date = LocalDate.of(2025, Month.APRIL, 1);
         int depStationId = stationId(stations, "Ecublens VD, EPFL");
