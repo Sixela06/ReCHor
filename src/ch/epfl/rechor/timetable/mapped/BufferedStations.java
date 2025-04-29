@@ -1,5 +1,6 @@
 package ch.epfl.rechor.timetable.mapped;
 
+import ch.epfl.rechor.Preconditions;
 import ch.epfl.rechor.timetable.Stations;
 
 import java.nio.ByteBuffer;
@@ -31,18 +32,21 @@ public final class BufferedStations implements Stations {
 
     @Override
     public String name(int id) {
+        Preconditions.checkArgument(id>=0 && this.size()>id);
         int stationNameStringIndex = this.strBuffer.getU16(NAME_ID,id);
         return stringTable.get(stationNameStringIndex);
     }
 
     @Override
     public double longitude(int id) {
+        Preconditions.checkArgument(id>=0 && this.size()>id);
         int longitude = strBuffer.getS32(LON,id);
         return CONVERTOR*longitude;
     }
 
     @Override
     public double latitude(int id) {
+        Preconditions.checkArgument(id>=0 && this.size()>id);
         int latitude = strBuffer.getS32(LAT,id);
         return CONVERTOR*latitude;
     }
