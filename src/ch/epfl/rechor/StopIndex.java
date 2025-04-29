@@ -1,11 +1,7 @@
 package ch.epfl.rechor;
-
-import ch.epfl.rechor.journey.Stop;
-
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 public final class StopIndex {
     private final List<String> stopNames;
