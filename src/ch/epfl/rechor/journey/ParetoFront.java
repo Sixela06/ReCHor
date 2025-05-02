@@ -68,13 +68,17 @@ public class ParetoFront {
      * Builds a ParetoFront of packed criterias
      */
     public final static class Builder {
+        private static final int INITIAL_CAPACITY = 2;
         private long[] currentParetoFrontTuples;
+        private int capacity;
+        private int effectiveCapacity;
 
         /**
          * Initialises a ParetoFront Builder
          */
         public Builder(){
-            currentParetoFrontTuples = new long[0];
+            capacity = INITIAL_CAPACITY;
+            currentParetoFrontTuples = new long[capacity];
         }
 
         /**
@@ -82,6 +86,8 @@ public class ParetoFront {
          * @param that the builder to be copied
          */
         public Builder(Builder that){
+            effectiveCapacity = that.effectiveCapacity;
+            capacity = that.capacity;
             currentParetoFrontTuples = that.currentParetoFrontTuples.clone();
         }
 
@@ -90,7 +96,10 @@ public class ParetoFront {
          * @return {@code true} is the builder is empty. {@code false} otherwise.
          */
         public boolean isEmpty(){
-            return currentParetoFrontTuples.length == 0;
+            for (long l : currentParetoFrontTuples) {
+                if (l != 0) return false;
+            };
+            return true;
         }
 
         /**
@@ -98,8 +107,10 @@ public class ParetoFront {
          * @return the builder for method chaining
          */
         public Builder clear(){
-            currentParetoFrontTuples = new long[0];
-            return this;
+            capacity = INITIAL_CAPACITY;
+            currentParetoFrontTuples = new long[capacity];
+            effectiveCapacity = 0;
+            return new Builder();
         }
 
         /**
@@ -110,14 +121,12 @@ public class ParetoFront {
          * @return the builder for method chaining.
          */
         public Builder add(long packedTuple){
-            if (isEmpty()){
-                currentParetoFrontTuples = new long[] {packedTuple};
-            } else {
+
                 int insertionIndex = 0;
 
-                while ( insertionIndex <= currentParetoFrontTuples.length-1 && (packedTuple & 0xFFFFFFFF00000000L) > currentParetoFrontTuples[insertionIndex]){
+                while ( insertionIndex < effectiveCapacity && packedTuple > currentParetoFrontTuples[insertionIndex]){
 
-                    if (PackedCriteria.dominatesOrIsEqual(currentParetoFrontTuples[insertionIndex], packedTuple) && (packedTuple & 0xFFFFFFFF00000000L) != (currentParetoFrontTuples[insertionIndex] & 0xFFFFFFFF00000000L) ){
+                    if (PackedCriteria.dominatesOrIsEqual(currentParetoFrontTuples[insertionIndex], packedTuple) && (packedTuple ) != (currentParetoFrontTuples[insertionIndex] & 0xFFFFFFFF00000000L) ){
                         return this;
                         //will not add anything if the one being added is dominated by another one in the array.
                     }
@@ -127,20 +136,21 @@ public class ParetoFront {
                 //check if the new tuple dominates any other tuples in the latter part of the list
                 int dst = insertionIndex;
                 for (int src = insertionIndex; src < currentParetoFrontTuples.length; src += 1) {
-                    if (PackedCriteria.dominatesOrIsEqual(packedTuple, currentParetoFrontTuples[src]) ) continue;
+                    if (currentParetoFrontTuples[src] == 0 || PackedCriteria.dominatesOrIsEqual(packedTuple, currentParetoFrontTuples[src]) ) continue;
                     if (dst != src) currentParetoFrontTuples[dst] = currentParetoFrontTuples[src];
                     dst += 1;
                 }
 
                 //create new array of lenght dst + 1 with the newly inserted value
+                effectiveCapacity = dst+1;
 
-                long[] newArray = new long[dst + 1];
+                if (effectiveCapacity > capacity) capacity = (int)Math.ceil(1.5*capacity);
+                long[] newArray = new long[capacity];
                 System.arraycopy(currentParetoFrontTuples, 0, newArray, 0, insertionIndex);
                 newArray[insertionIndex] = packedTuple;
                 System.arraycopy(currentParetoFrontTuples, insertionIndex, newArray, insertionIndex + 1, dst - insertionIndex);
                 currentParetoFrontTuples = newArray.clone();
 
-            }
 
 
             return this;
@@ -167,7 +177,7 @@ public class ParetoFront {
          * @return the builder for method chaining
          */
         public Builder addAll(Builder that){
-            that.forEach(value -> add(value));
+            that.forEach(this::add);
             return this;
         }
 
@@ -176,7 +186,9 @@ public class ParetoFront {
          * @return the ParetoFront containing all tuples of the Builder
          */
         public ParetoFront build(){
-            return new ParetoFront(currentParetoFrontTuples.clone());
+            long[] paretoFront = new long[effectiveCapacity];
+            System.arraycopy(currentParetoFrontTuples, 0, paretoFront, 0, effectiveCapacity);
+            return new ParetoFront(paretoFront.clone());
         }
 
         /**
@@ -184,8 +196,8 @@ public class ParetoFront {
          * @param action the {@code LongConsumer} action to be accetped
          */
         public void forEach(LongConsumer action){
-            for (long l : currentParetoFrontTuples) {
-                action.accept(l);
+            for (int i = 0; i < effectiveCapacity; i++) {
+                action.accept(currentParetoFrontTuples[i]);
             }
         }
 
@@ -199,8 +211,8 @@ public class ParetoFront {
         public boolean fullyDominates(Builder that, int depMins){
             for (long thatL: that.currentParetoFrontTuples){
                 boolean temp = false;
-                for (long l: currentParetoFrontTuples){
-                    if (PackedCriteria.dominatesOrIsEqual(l, PackedCriteria.withDepMins(thatL, depMins))){
+                for (int i = 0; i < effectiveCapacity; i++){
+                    if (PackedCriteria.dominatesOrIsEqual(currentParetoFrontTuples[i], PackedCriteria.withDepMins(thatL, depMins))){
                         temp = true;
                         break;
                     }

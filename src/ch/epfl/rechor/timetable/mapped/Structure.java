@@ -2,9 +2,6 @@ package ch.epfl.rechor.timetable.mapped;
 
 import ch.epfl.rechor.Preconditions;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class Structure {
     private final int[] fieldOffsets;
 

@@ -2,25 +2,8 @@ package ch.epfl.rechor.timetable.mapped;
 
 import org.junit.jupiter.api.Test;
 
-import java.awt.*;
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
-import java.io.RandomAccessFile;
-import java.nio.*;
-import java.nio.channels.FileChannel;
-
-import static ch.epfl.rechor.timetable.mapped.Structure.FieldType.S32;
-import static ch.epfl.rechor.timetable.mapped.Structure.FieldType.U16;
-import static ch.epfl.rechor.timetable.mapped.Structure.field;
-import static org.junit.jupiter.api.Assertions.*;
-import org.junit.jupiter.api.Test;
-
 import java.nio.ByteBuffer;
-import java.util.ArrayList;
-import java.util.HexFormat;
 import java.util.List;
-
-import ch.epfl.rechor.timetable.mapped.BufferedStations;
 
 public class MyBufferedStationsTest {
 

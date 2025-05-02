@@ -3,7 +3,6 @@ package ch.epfl.rechor.journey;
 import ch.epfl.rechor.timetable.Connections;
 import ch.epfl.rechor.timetable.TimeTable;
 import ch.epfl.rechor.timetable.Trips;
-import ch.epfl.rechor.timetable.mapped.FileTimeTable;
 
 import java.time.LocalDate;
 import java.util.ArrayList;

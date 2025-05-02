@@ -1,7 +1,6 @@
 package ch.epfl.rechor.timetable.mapped;
 import org.junit.jupiter.api.Test;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.RandomAccessFile;
 import java.nio.*;

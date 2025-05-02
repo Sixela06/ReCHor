@@ -1,6 +1,5 @@
 package ch.epfl.rechor.journey;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**

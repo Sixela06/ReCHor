@@ -1,7 +1,6 @@
 package ch.epfl.rechor.timetable;
 
 import java.time.LocalDate;
-import java.time.LocalTime;
 
 public class CachedTimeTable implements TimeTable{
 

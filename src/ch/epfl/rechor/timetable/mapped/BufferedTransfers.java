@@ -1,7 +1,6 @@
 package ch.epfl.rechor.timetable.mapped;
 
 import ch.epfl.rechor.PackedRange;
-import ch.epfl.rechor.timetable.Platforms;
 import ch.epfl.rechor.timetable.Transfers;
 
 import java.nio.ByteBuffer;

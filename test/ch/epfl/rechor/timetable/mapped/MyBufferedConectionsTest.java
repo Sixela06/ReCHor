@@ -1,17 +1,4 @@
 package ch.epfl.rechor.timetable.mapped;
-import org.junit.jupiter.api.Test;
-
-import java.nio.ByteBuffer;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
-
-import ch.epfl.rechor.journey.Vehicle;
-import org.junit.jupiter.api.Test;
-
-import java.nio.ByteBuffer;
-import java.util.HexFormat;
-import java.util.List;
 
 public class MyBufferedConectionsTest {
 

@@ -8,8 +8,19 @@ import ch.epfl.rechor.timetable.TimeTable;
 import java.time.LocalDate;
 import java.util.NoSuchElementException;
 
+/**
+ * Router is an object capable of calculating all profiles for a given timetable.
+ * @param timeTable a timetable from which will the calculated the profiles
+ */
 public record Router(TimeTable timeTable) {
 
+    /**
+     * Calculates a profile of all optimal journeys at a given date to arrive at a given destination station
+     * using the CSA algorithm.
+     * @param date the date of the profile
+     * @param destStationId the destination station id
+     * @return a profile of the optimal journeys going to the given destination
+     */
     public Profile profile(LocalDate date, int destStationId){
 
         int[] walkingTimes = new int[timeTable.stations().size()];
@@ -57,10 +68,6 @@ public record Router(TimeTable timeTable) {
             }
 
 
-
-
-
-
             //Update the profile
             if (!pf.build().equals(ParetoFront.EMPTY)){
                 int tripId = connections.tripId(currentConnection);
@@ -88,7 +95,6 @@ public record Router(TimeTable timeTable) {
 
 
             }
-
 
         }
 
