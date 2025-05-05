@@ -2,6 +2,10 @@ package ch.epfl.rechor.timetable;
 
 import java.time.LocalDate;
 
+/*
+This class stores in memory the timetable from the last date used. I case we call timeTable information for the same date twice in a row,
+this class helps getting the information from timeTable faster.
+ */
 public class CachedTimeTable implements TimeTable{
 
     @Override
