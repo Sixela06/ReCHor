@@ -28,7 +28,7 @@ public interface Json {
         @Override
         public String toString(){
             return map.keySet().stream()
-                    .map(key -> key.toString()+":"+map.get(key))
+                    .map(key -> map.get(key) +":"+key.toString())
                     .collect(Collectors.joining(",","{","}"));
         }
     }
