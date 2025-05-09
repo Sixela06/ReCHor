@@ -35,6 +35,7 @@
         <SOURCES />
       </library>
     </orderEntry>
-    <orderEntry type="library" name="junit.jupiter" level="application" />
+    <orderEntry type="library" exported="" name="junit.jupiter" level="application" />
+    <orderEntry type="library" exported="" name="OpenJFX 21" level="application" />
   </component>
 </module>

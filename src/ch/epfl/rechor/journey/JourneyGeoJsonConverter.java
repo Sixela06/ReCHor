@@ -6,13 +6,13 @@ import java.util.*;
 /*
 This class has only one methode and converts a journey into a Json representation.
  */
-public class JourneyGeoJsonConverter {
+public  abstract class  JourneyGeoJsonConverter {
     /**
      * This methode receives a journey and returns its Json representation.
      * @param journey represents the journey we are interests in converting
      * @return returns a JObject which is the general Json representation of multiple types of element put together.
      */
-    public Json.JObject toGeoJson(Journey journey){
+    public static Json.JObject toGeoJson(Journey journey){
         Map<Json, String > map = new HashMap<>();
         map.put( new Json.JString("LineString"), "type");
         Set<Json> list = new HashSet<>();
