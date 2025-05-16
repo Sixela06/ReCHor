@@ -18,6 +18,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Line;
 import javafx.scene.shape.Shape;
@@ -35,7 +36,9 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public record DetailUI(Node rootNode) {
     public static DetailUI create(ObservableValue<Journey> journey) {
@@ -57,18 +60,43 @@ public record DetailUI(Node rootNode) {
             noJourney.setId("no-journey");
             noJourney.getChildren().add(noJourneyTxt);
 
-
+            Map<Circle, Circle> circlePairs = new HashMap<>();
 
 
 
             VBox journeyBox = new VBox();
             StackPane journeyStack = new StackPane();
 
-            GridPane legGrid = new GridPane();
-            legGrid.setId("legs");
-
             Pane annotationPane = new Pane();
             annotationPane.setId("annotations");
+
+
+            GridPane legGrid = new GridPane() {
+
+                @Override
+                protected void layoutChildren() {
+                    super.layoutChildren();
+                    annotationPane.getChildren().clear();
+                    for (Circle depCircle : circlePairs.keySet()) {
+                        Circle arrCircle = circlePairs.get(depCircle);
+                        Line line = new Line();
+
+                        line.setStartX(depCircle.getBoundsInParent().getCenterX());
+                        line.setStartY(depCircle.getBoundsInParent().getCenterY());
+                        line.setEndX(arrCircle.getBoundsInParent().getCenterX());
+                        line.setEndY(arrCircle.getBoundsInParent().getCenterY());
+                        line.setStrokeWidth(2);
+                        line.setStroke(Color.RED);
+
+                        annotationPane.getChildren().addAll(line);
+
+                    }
+
+                }
+            };
+
+            legGrid.setId("legs");
+
 
             if (journey.getValue()!=null) {
                 noJourney.setVisible(false);
@@ -119,22 +147,24 @@ public record DetailUI(Node rootNode) {
 
 
                         legGrid.add(depTime, 0, row);
-                        Circle depCircle = new Circle(3);
-                        legGrid.add(depCircle, 1, row);
+
                         legGrid.add(depStation, 2, row);
                         legGrid.add(depPlatform, 3, row);
                         GridPane.setValignment(vehicleIcon, VPos.TOP);
                         legGrid.add(vehicleIcon, 0, row+1);
                         legGrid.add(arrTime, 0, row+2);
-                        Circle arrCircle = new Circle(3);
-                        legGrid.add(arrCircle, 1, row+2);
+
                         legGrid.add(arrStation, 2, row+2);
                         legGrid.add(arrPlatform, 3, row+2);
 
                         depTime.getStyleClass().add("departure");
                         depPlatform.getStyleClass().add("departure");
 
-
+                        Circle depCircle = new Circle(3);
+                        Circle arrCircle = new Circle(3);
+                        circlePairs.put(depCircle, arrCircle);
+                        legGrid.add(depCircle, 1, row);
+                        legGrid.add(arrCircle, 1, row+2);
                         Line line = new Line();
 
                         row+=3;
