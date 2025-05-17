@@ -2,6 +2,7 @@ module ReCHor {
     requires javafx.controls;
     requires java.desktop;
     requires java.net.http;
+    requires transitive org.junit.jupiter.api;
 
     exports ch.epfl.rechor;
     exports ch.epfl.rechor.timetable;
