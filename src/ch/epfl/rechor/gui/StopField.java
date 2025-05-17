@@ -1,9 +1,11 @@
 package ch.epfl.rechor.gui;
 
 import ch.epfl.rechor.StopIndex;
+import ch.epfl.rechor.timetable.TimeTable;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.property.StringProperty;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -37,6 +39,7 @@ public record StopField(TextField textField,  ObservableValue<String> stopO) {
         suggestionsLV.setMaxHeight(240);
         suggestionsLV.setFocusTraversable(false);
         List<Subscription> subscriptions = new ArrayList<>();
+        StringProperty stopO = new SimpleStringProperty("");
 
         textField.addEventHandler(KeyEvent.KEY_PRESSED, event -> {
             int currentIndex = suggestionsLV.getSelectionModel().getSelectedIndex();
@@ -56,6 +59,7 @@ public record StopField(TextField textField,  ObservableValue<String> stopO) {
 
         textField.focusedProperty().subscribe(selected -> {
             if (selected) {
+                //System.out.println("selected");
                 if (!popup.isShowing()) {
                     Subscription textSub = OText.subscribe(s -> {
 
@@ -71,40 +75,45 @@ public record StopField(TextField textField,  ObservableValue<String> stopO) {
 
 
                     });
-
-                    Subscription boundsSub = textField.boundsInLocalProperty().subscribe(bounds -> {
-                        Point2D textFieldPos =
-                                textField.localToScreen(
-                                        bounds.getMinX(),
-                                        bounds.getMaxY()
-                                );
-                        if (textFieldPos != null) {
-                            popup.setAnchorX(textFieldPos.getX());
-                            popup.setAnchorY(textFieldPos.getY());
-                        }
-                    });
-
-
                     subscriptions.add(textSub);
-                    subscriptions.add(boundsSub);
-                    popup.show(textField, 0,0);
-                    suggestionsLV.setPrefWidth(240);
+                    if (!popup.isShowing()) {
+                        popup.show(textField, 0,0);
+                    }
+
+
                 }
+                Subscription boundsSub = textField.boundsInLocalProperty().subscribe(bounds -> {
+                    //System.out.println("changed");
+                    Point2D textFieldPos =
+                            textField.localToScreen(
+                                    bounds.getMinX(),
+                                    bounds.getMaxY()
+                            );
+                    //System.out.println(textFieldPos.getX());
+                    popup.setAnchorX(textFieldPos.getX());
+                    popup.setAnchorY(textFieldPos.getY());
+                });
+
+                subscriptions.add(boundsSub);
+                suggestionsLV.setPrefWidth(240);
             }
             else{
                 String currentSelection = suggestionsLV.getSelectionModel().getSelectedItem();
                 if (currentSelection != null && !suggestionsLV.getItems().isEmpty()){
-                    textField.setText(suggestionsLV.getSelectionModel().getSelectedItem());
+                    textField.setText(currentSelection);
+                    stopO.setValue(currentSelection);
                 } else if (suggestionsLV.getItems().isEmpty()) {
                     textField.setText("");
+                    stopO.set("");
                 }
 
                 subscriptions.forEach(Subscription::unsubscribe);
+
                 popup.hide();
             }
         });
 
-        return new StopField(textField, new SimpleObjectProperty<>("Lausanne"));
+        return new StopField(textField, (ObservableValue<String>) stopO);
     }
 
 
