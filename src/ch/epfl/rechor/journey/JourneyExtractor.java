@@ -62,8 +62,8 @@ public abstract class JourneyExtractor {
                     intermediateStopsList.add(
                             new Journey.Leg.IntermediateStop(
                                     buildStop(timeTable, arrStopId),
-                                    LocalDateTime.of(profile.date(), LocalTime.of(profile.connections().arrMins(connectionId)/60, profile.connections().arrMins(connectionId)%60 )),
-                                    LocalDateTime.of(profile.date(), LocalTime.of(profile.connections().depMins(nextConnection)/60, profile.connections().depMins(nextConnection)%60 ))
+                                    profile.date().atStartOfDay().plusMinutes(profile.connections().depMins(connectionId)),
+                                    profile.date().atStartOfDay().plusMinutes(profile.connections().depMins(nextConnection))
                             )
                     );
 

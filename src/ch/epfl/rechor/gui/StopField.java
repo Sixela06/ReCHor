@@ -98,6 +98,7 @@ public record StopField(TextField textField,  ObservableValue<String> stopO) {
                 suggestionsLV.setPrefWidth(240);
             }
             else{
+                popup.hide();
                 String currentSelection = suggestionsLV.getSelectionModel().getSelectedItem();
                 if (currentSelection != null && !suggestionsLV.getItems().isEmpty()){
                     textField.setText(currentSelection);
@@ -109,7 +110,7 @@ public record StopField(TextField textField,  ObservableValue<String> stopO) {
 
                 subscriptions.forEach(Subscription::unsubscribe);
 
-                popup.hide();
+
             }
         });
 
