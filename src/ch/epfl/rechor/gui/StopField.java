@@ -102,10 +102,15 @@ public record StopField(TextField textField,  ObservableValue<String> stopO) {
                 String currentSelection = suggestionsLV.getSelectionModel().getSelectedItem();
                 if (currentSelection != null && !suggestionsLV.getItems().isEmpty()){
                     textField.setText(currentSelection);
-                    stopO.setValue(currentSelection);
+                    if (!stopO.getValue().equals(currentSelection)){
+                        stopO.setValue(currentSelection);
+                    }
+
                 } else if (suggestionsLV.getItems().isEmpty()) {
                     textField.setText("");
-                    stopO.set("");
+                    if (!stopO.getValue().equals(currentSelection)){
+                        stopO.setValue("");
+                    }
                 }
 
                 subscriptions.forEach(Subscription::unsubscribe);

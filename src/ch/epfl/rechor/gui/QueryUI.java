@@ -66,9 +66,6 @@ public record QueryUI(Node rootNode, ObservableValue<String> depStopO, Observabl
         LocalTimeStringConverter converter = new LocalTimeStringConverter(timeToChain, chainToTime);
         TextFormatter<LocalTime> txtFormatter = new TextFormatter<>(converter);
         timeField.setTextFormatter(txtFormatter);
-        txtFormatter.valueProperty().subscribe(time -> {
-            System.out.println(time);
-        });
         timeField.setText(timeToChain.format(LocalTime.now()));
 
         hBox2.getChildren().addAll(dateLabel, datePicker, timeLabel, timeField);

@@ -15,12 +15,19 @@ public  abstract class  JourneyGeoJsonConverter {
     public static Json.JObject toGeoJson(Journey journey){
         Map<Json, String > map = new HashMap<>();
         map.put( new Json.JString("LineString"), "\"type\"");
-        Set<Json> list = new HashSet<>();
+
+        List<Json> list = new ArrayList<>();
         for (Journey.Leg leg : journey.legs()) {
-            Json subList = new Json.JArray(List.of( new Json.JNumber(leg.depStop().longitude()),new Json.JNumber(leg.arrStop().latitude())));
-            list.add(subList);
+            Json depCoords = new Json.JArray(List.of( new Json.JNumber(leg.depStop().longitude()),new Json.JNumber(leg.depStop().latitude())));
+            Json arrCoords = new Json.JArray(List.of( new Json.JNumber(leg.arrStop().longitude()),new Json.JNumber(leg.arrStop().latitude())));
+            if (!list.contains(depCoords)) {
+                list.add(depCoords);
+            }
+            if (!list.contains(arrCoords)) {
+                list.add(arrCoords);
+            }
         }
-        map.put(new Json.JArray(list.stream().toList()), "\"coordinates\"");
+        map.put(new Json.JArray(list), "\"coordinates\"");
         return new Json.JObject(map);
     }
 }
