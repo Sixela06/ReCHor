@@ -27,7 +27,8 @@ public final class StopIndex {
      * Looks for any possible stop name that could match the request
      * @param request the search query
      * @param maxOutput the maximum amount of matches it will output
-     * @return a list of size maxOutput at most containing the stop names that match request the most.
+     * @return a list of size maxOutput at most containing the stop names that match request the
+     * most.
      */
     public List<String> stopsMatching(String request, int maxOutput){
         //split the request in a list
@@ -39,7 +40,9 @@ public final class StopIndex {
 
         List<Pattern> patterns = new ArrayList<>();
         for (String sr : subRequests) {
-            int flag = (Pattern.compile("[A-Z]").matcher(sr).find() ? 0 : (Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE) );
+            int flag = (Pattern.compile("[A-Z]").matcher(sr).find() ? 0 :
+                                                (Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE) );
+
             StringBuilder patternString = new StringBuilder();
             Arrays.stream(Pattern.compile(CHARS_WITH_ALTERNATIVES).splitWithDelimiters(sr, sr.length()))
                     .filter(s -> !s.isEmpty())

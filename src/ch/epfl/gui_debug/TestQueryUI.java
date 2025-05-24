@@ -39,7 +39,7 @@ public final class TestQueryUI extends Application {
     }
 
     @Override
-    public void start(Stage primaryStage) throws Exception {
+    public void start(Stage primaryStage) throws IOException {
         StopIndex stopIndex = new StopIndex(allNames(), alternateNamesMap());
         QueryUI queryUI = QueryUI.create(stopIndex);
         Pane root = new BorderPane(queryUI.rootNode());

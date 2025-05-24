@@ -20,6 +20,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
+import java.io.IOException;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.*;
@@ -58,8 +59,6 @@ public class Main extends Application {
                 }
 
             }, queryUI.arrStopO(), queryUI.dateO());
-
-
 
 
             allJourneysObservable = Bindings.createObjectBinding( () -> {
@@ -103,7 +102,7 @@ public class Main extends Application {
             primaryStage.show();
 
         }
-        catch(Exception e){
+        catch(IOException e){
             System.err.println(e + "Failed to load timetable");
         }
 
@@ -111,7 +110,7 @@ public class Main extends Application {
 
     }
 
-    static int stationId(Stations stations, String stationName) {
+    private static int stationId(Stations stations, String stationName) {
         for (var i = 0; i < stations.size(); i += 1)
             if (stations.name(i).equals(stationName)) return i;
         throw new NoSuchElementException();
@@ -120,7 +119,8 @@ public class Main extends Application {
     private static Map<String, String> alternateNamesMap(TimeTable timeTable){
         Map<String, String> alternateNamesMap = new HashMap<>();
         for (int i = 0; i < timeTable.stationAliases().size(); i++){
-            alternateNamesMap.put(timeTable.stationAliases().alias(i), timeTable.stationAliases().stationName(i) );
+            alternateNamesMap.put(timeTable.stationAliases().alias(i),
+                    timeTable.stationAliases().stationName(i) );
         }
         return alternateNamesMap;
     }

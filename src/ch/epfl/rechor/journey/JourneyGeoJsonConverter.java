@@ -18,8 +18,12 @@ public  abstract class  JourneyGeoJsonConverter {
 
         List<Json> list = new ArrayList<>();
         for (Journey.Leg leg : journey.legs()) {
-            Json depCoords = new Json.JArray(List.of( new Json.JNumber(leg.depStop().longitude()),new Json.JNumber(leg.depStop().latitude())));
-            Json arrCoords = new Json.JArray(List.of( new Json.JNumber(leg.arrStop().longitude()),new Json.JNumber(leg.arrStop().latitude())));
+            Json depCoords = new Json.JArray(List.of( new Json.JNumber(leg.depStop().longitude()),
+                    new Json.JNumber(leg.depStop().latitude())));
+
+            Json arrCoords = new Json.JArray(List.of( new Json.JNumber(leg.arrStop().longitude()),
+                    new Json.JNumber(leg.arrStop().latitude())));
+
             if (!list.contains(depCoords)) {
                 list.add(depCoords);
             }

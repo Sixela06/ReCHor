@@ -37,18 +37,20 @@ public record Router(TimeTable timeTable) {
         Connections connections = timeTable.connectionsFor(date);
         for (int currentConnection = 0;  currentConnection < connections.size();  currentConnection++) {
             ParetoFront.Builder pf = new ParetoFront.Builder();
-            int connectionDepStopId = connections.depStopId(currentConnection);
-            int connectionDepStationId = timeTable.stationId(connectionDepStopId);
-            int connectionArrStopId = connections.arrStopId(currentConnection);
-            int connectionArrStationId = timeTable.stationId(connectionArrStopId);
-            int connectionDepTime = connections.depMins(currentConnection);
-            int connectionArrTime = connections.arrMins(currentConnection);
+            int connDepStopId = connections.depStopId(currentConnection);
+            int connDepStationId = timeTable.stationId(connDepStopId);
+            int connArrStopId = connections.arrStopId(currentConnection);
+            int connArrStationId = timeTable.stationId(connArrStopId);
+            int connDepTime = connections.depMins(currentConnection);
+            int connArrTime = connections.arrMins(currentConnection);
 
             //System.out.println(connectionDepTime);
 
             //Marcher
-            if (walkingTimes[connectionArrStationId] != -1) {
-                pf.add(PackedCriteria.pack(connectionArrTime+walkingTimes[connectionArrStationId], 0, currentConnection));
+            if (walkingTimes[connArrStationId] != -1) {
+                pf.add(PackedCriteria.pack(connArrTime +walkingTimes[connArrStationId],
+                                            0,
+                                            currentConnection));
             }
 
             //Continuer
@@ -58,11 +60,14 @@ public record Router(TimeTable timeTable) {
 
 
             //Changer
-            if (profileBuilder.forStation(connectionArrStationId) != null){
+            if (profileBuilder.forStation(connArrStationId) != null){
                 int finalCurrentConnection = currentConnection;
-                profileBuilder.forStation(connectionArrStationId).forEach(tuple -> {
-                    if (PackedCriteria.depMins(tuple) >= connectionArrTime) {
-                        pf.add(PackedCriteria.pack(PackedCriteria.arrMins(tuple), PackedCriteria.changes(tuple)+1, finalCurrentConnection));
+                profileBuilder.forStation(connArrStationId).forEach(tuple -> {
+                    if (PackedCriteria.depMins(tuple) >= connArrTime) {
+                        pf.add(PackedCriteria.pack(PackedCriteria.arrMins(tuple),
+                                PackedCriteria.changes(tuple)+1,
+                                finalCurrentConnection));
+
                     }
                 });
             }
@@ -73,19 +78,31 @@ public record Router(TimeTable timeTable) {
                 int tripId = connections.tripId(currentConnection);
                 profileBuilder.setForTrip(tripId, pf);
 
-                if (profileBuilder.forStation(connectionDepStationId) == null || !profileBuilder.forStation(connectionDepStationId).fullyDominates(pf, connectionDepTime)){
-                    int packedTransferInterval = timeTable.transfers().arrivingAt(connectionDepStationId);
-                    for (int transferId = PackedRange.startInclusive(packedTransferInterval); transferId<PackedRange.endExclusive(packedTransferInterval); transferId++){
-                        int depTime = connectionDepTime - timeTable.transfers().minutes(transferId);
+                if (profileBuilder.forStation(connDepStationId) == null ||
+                      !profileBuilder.forStation(connDepStationId).fullyDominates(pf, connDepTime)){
+
+                    int packedTransferInterval = timeTable.transfers().arrivingAt(connDepStationId);
+                    int transferRangeStart = PackedRange.startInclusive(packedTransferInterval);
+                    int transferRangeEnd = PackedRange.endExclusive(packedTransferInterval);
+                    for (int transferId = transferRangeStart; transferId<transferRangeEnd; transferId++){
+                        int depTime = connDepTime - timeTable.transfers().minutes(transferId);
                         int depStationId = timeTable.transfers().depStationId(transferId);
-                        int finalCurrentConnection1 = currentConnection;
+                        int finalCurrentConnection = currentConnection;
                         pf.forEach(tuple -> {
                             int tupleArrTime = PackedCriteria.arrMins(tuple);
                             int tupleChanges = PackedCriteria.changes(tuple);
-                            int payload = Bits32_24_8.pack(finalCurrentConnection1, Math.abs(connections.tripPos(finalCurrentConnection1)-connections.tripPos(PackedCriteria.payload(tuple))));
+                            int stopsLeft = Math.abs(connections.tripPos(finalCurrentConnection)
+                                              - connections.tripPos(PackedCriteria.payload(tuple)));
+                            int payload = Bits32_24_8.pack(finalCurrentConnection, stopsLeft);
+                            long criteria = PackedCriteria.withDepMins(
+                                                PackedCriteria.pack(tupleArrTime,
+                                                                    tupleChanges,
+                                                                    payload), depTime );
 
                             profileBuilder.setForStation(depStationId ,
-                                    (profileBuilder.forStation(depStationId) == null ? new ParetoFront.Builder() : profileBuilder.forStation(depStationId)).add(PackedCriteria.withDepMins(PackedCriteria.pack(tupleArrTime, tupleChanges, payload), depTime )));
+                                    (profileBuilder.forStation(depStationId) == null ?
+                                            new ParetoFront.Builder() :
+                                            profileBuilder.forStation(depStationId)).add(criteria));
                         });
                 }
 

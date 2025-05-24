@@ -15,8 +15,9 @@ import java.time.Month;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 
-public record QueryUI(Node rootNode, ObservableValue<String> depStopO, ObservableValue<String> arrStopO,
-                      ObservableValue<LocalDate> dateO, ObservableValue<LocalTime> timeO) {
+public record QueryUI(Node rootNode, ObservableValue<String> depStopO,
+                      ObservableValue<String> arrStopO, ObservableValue<LocalDate> dateO,
+                      ObservableValue<LocalTime> timeO) {
 
 
 
