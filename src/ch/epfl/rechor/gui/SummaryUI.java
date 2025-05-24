@@ -68,6 +68,8 @@ public record SummaryUI(Node rootNode, ObservableValue<Journey> selectedJourneyO
         private HBox durationHBox = new HBox();
         private Text durationTxt = new Text();
         private Pane pane = new Pane();
+        private Circle firstCircle = new Circle();
+        private Circle lastCircle = new Circle();
 
         public JourneyCell(){
             borderPane.setLeft(departureTxt);
@@ -85,6 +87,12 @@ public record SummaryUI(Node rootNode, ObservableValue<Journey> selectedJourneyO
             pane = new Pane() {
                 @Override
                 public void layoutChildren() {
+                    firstCircle.setRadius(3);
+                    lastCircle.setRadius(3);
+                    firstCircle.setCenterY(pane.getHeight()/2);
+                    lastCircle.setCenterY(pane.getHeight()/2);
+                    firstCircle.setCenterX(5);
+                    lastCircle.setCenterX(pane.getWidth()-5);
                     line.setEndX(pane.getWidth() - 10);
                     line.setStartX(5);
                     line.setStartY(pane.getHeight() / 2);
@@ -128,6 +136,8 @@ public record SummaryUI(Node rootNode, ObservableValue<Journey> selectedJourneyO
                     imageView.setFitWidth(20);
                     circles.clear();
                     pane.getChildren().clear();
+                    pane.getChildren().add(firstCircle);
+                    pane.getChildren().add(lastCircle);
                     pane.getChildren().add(line);
                     for (Journey.Leg leg : journey.legs()) {
                         if (leg instanceof Journey.Leg.Foot) {
@@ -139,8 +149,6 @@ public record SummaryUI(Node rootNode, ObservableValue<Journey> selectedJourneyO
                             System.out.println("cerclepos "+circle.getUserData());
                             circles.add(circle);
                             pane.getChildren().add(circle);
-
-
 
                         }
                     }

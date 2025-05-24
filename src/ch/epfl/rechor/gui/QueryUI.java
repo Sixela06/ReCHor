@@ -56,7 +56,7 @@ public record QueryUI(Node rootNode, ObservableValue<String> depStopO,
 
         //Date Selection
         Label dateLabel = new Label("Date\u202f:");
-        DatePicker datePicker = new DatePicker(LocalDate.of(2025, Month.MARCH,18));
+        DatePicker datePicker = new DatePicker(LocalDate.of(2025, Month.MAY,20));
         datePicker.setPromptText("Date");
         datePicker.setId("date");
         //Time selection
