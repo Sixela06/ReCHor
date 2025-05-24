@@ -10,7 +10,7 @@ This interface implements three records. This interface defines a type of way to
 /*
  */
 public interface Json {
-    /*
+    /**
     This record defines an array list of Json type elements with a methode to show a specific string representation.
      */
     record JArray(List<Json> elements) implements Json{
@@ -21,9 +21,9 @@ public interface Json {
                     .collect(Collectors.joining(",","[","]"));
         }
     }
-    /*
+    /**
     This record defines an object map of Json and String type elements with a methode to show a specific string representation.
-    */
+    **/
     record JObject(Map<Json,String> map) implements Json{
         @Override
         public String toString(){
@@ -32,18 +32,18 @@ public interface Json {
                     .collect(Collectors.joining(",","{","}"));
         }
     }
-    /*
+    /**
     This record defines a string of Json type with a methode to show a specific string representation.
-    */
+    **/
     record JString(String string) implements Json{
         @Override
         public String toString(){
             return "\""+string+ "\"";
         }
     }
-    /*
+    /**
     This record defines a number  of Json type with a methode to show a specific string representation.
-     */
+     **/
     record JNumber(double value) implements Json{
         @Override
         public String toString(){
