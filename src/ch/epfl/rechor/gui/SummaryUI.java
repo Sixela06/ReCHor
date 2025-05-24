@@ -3,6 +3,7 @@ package ch.epfl.rechor.gui;
 import ch.epfl.rechor.FormatterFr;
 import ch.epfl.rechor.journey.Journey;
 import javafx.beans.value.ObservableValue;
+import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.Node;
 import javafx.scene.Scene;
@@ -29,17 +30,17 @@ import java.util.function.BiConsumer;
 public record SummaryUI(Node rootNode, ObservableValue<Journey> selectedJourneyO) {
     public static SummaryUI create(ObservableValue<List<Journey>> journeys, ObservableValue<LocalTime> time){
         ListView<Journey> listView = new ListView<>();
-        listView.setItems((ObservableList<Journey>) journeys.getValue());
+        //System.out.println(journeys.getValue());
         listView.getStylesheets().add("summary.css");
-        journeys.subscribe((oV,nV)->{
-            listView.setItems((ObservableList<Journey>) oV);
+        journeys.subscribe((oV)->{
+            System.out.println("pass");
+            ObservableList<Journey> journeysO = FXCollections.observableList(journeys.getValue());
+            listView.setItems(journeysO);
+            System.out.println(listView.getItems());
             listView.getSelectionModel().select(SummaryUI.journeyselection(journeys,time.getValue()));
+            listView.setCellFactory(lv -> new JourneyCell());
+        });
 
-        });
-        time.subscribe((oT,nT)->{
-            listView.getSelectionModel().select(SummaryUI.journeyselection(journeys, nT));
-        });
-        listView.setCellFactory(lv -> new JourneyCell());
 
 
         return new SummaryUI(listView,listView.getSelectionModel().selectedItemProperty());
@@ -51,12 +52,13 @@ public record SummaryUI(Node rootNode, ObservableValue<Journey> selectedJourneyO
         return journeys.getValue().get(temp);
 
     }
-
     
+
+
     public static class JourneyCell extends ListCell<Journey> {
         private BorderPane borderPane=new BorderPane();
         private HBox routeHBox=new HBox();
-        private ImageView imageView;
+        private ImageView imageView  = new ImageView();
         private Text directionTxt = new Text();
         private Text departureTxt = new Text();
         private Text arrivalTxt = new Text();
@@ -64,7 +66,7 @@ public record SummaryUI(Node rootNode, ObservableValue<Journey> selectedJourneyO
         private List<Circle> circles = new ArrayList<>();
         private HBox durationHBox = new HBox();
         private Text durationTxt = new Text();
-        private Pane pane;
+        private Pane pane = new Pane();
 
         public JourneyCell(){
             borderPane.setLeft(departureTxt);
@@ -72,16 +74,17 @@ public record SummaryUI(Node rootNode, ObservableValue<Journey> selectedJourneyO
             borderPane.setBottom(durationHBox);
             durationHBox.getChildren().add(durationTxt);
             borderPane.setTop(routeHBox);
-            routeHBox.getChildren().add(directionTxt);
             routeHBox.getChildren().add(imageView);
+            routeHBox.getChildren().add(directionTxt);
             borderPane.getStyleClass().add("journey");
             routeHBox.getStyleClass().add("route");
             departureTxt.getStyleClass().add("departure");
             line.getStyleClass().add("deo-arr");
             durationHBox.getStyleClass().add("duration");
-            borderPane.setCenter(pane);
             pane.setPrefSize(0,0);
             pane.getChildren().add(line);
+            borderPane.setCenter(pane);
+
 
         }
 
@@ -95,6 +98,8 @@ public record SummaryUI(Node rootNode, ObservableValue<Journey> selectedJourneyO
             while (!(journey.legs().get(temp) instanceof Journey.Leg.Transport)){temp+=1;}
             directionTxt.setText(FormatterFr.formatRouteDestination((Journey.Leg.Transport) journey.legs().get(temp)));
             imageView.setImage  (VehicleIcons.iconFor(((Journey.Leg.Transport) journey.legs().get(temp)).vehicle()));
+            imageView.setFitHeight(20);
+            imageView.setFitWidth(20);
             for(Journey.Leg leg: journey.legs()){
                 if (leg instanceof Journey.Leg.Foot){
                     Circle circle = new Circle();
@@ -117,10 +122,17 @@ public record SummaryUI(Node rootNode, ObservableValue<Journey> selectedJourneyO
                     for (Circle circle: circles){
                         circle.setCenterY(pane.getHeight()/2);
                         circle.setCenterX((double)circle.getUserData()*(pane.getWidth()-10)+5);
+                        setGraphic(circle);
                     }
+                    setGraphic(line);
+
                 }
+
             };
             }
+
+
+            setGraphic(borderPane);
 
 
         }
