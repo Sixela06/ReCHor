@@ -1,0 +1,114 @@
+package ch.epfl.rechor.gui;
+
+import ch.epfl.rechor.FormatterFr;
+import ch.epfl.rechor.journey.Journey;
+import javafx.beans.value.ObservableValue;
+import javafx.collections.ObservableList;
+import javafx.scene.Node;
+import javafx.scene.Scene;
+import javafx.scene.control.Cell;
+import javafx.scene.control.ListCell;
+import javafx.scene.control.ListView;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
+import javafx.scene.shape.Circle;
+import javafx.scene.shape.Line;
+import javafx.scene.text.Text;
+
+import java.awt.*;
+import java.time.Duration;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BiConsumer;
+
+public record SummaryUI(Node rootNode, ObservableValue<Journey> selectedJourneyO) {
+    public SummaryUI create(ObservableValue<List<Journey>> journeys, ObservableValue<LocalTime> time){
+        ListView<Journey> listView = new ListView<>();
+        listView.setItems((ObservableList<Journey>) journeys.getValue());
+        listView.getStylesheets().add("summary.css");
+        journeys.subscribe((oV,nV)->{
+            listView.setItems((ObservableList<Journey>) oV);
+        });
+        listView.setCellFactory(lv -> new JourneyCell());
+
+
+        return new SummaryUI(listView,listView.getSelectionModel().selectedItemProperty());
+    }
+
+    public class JourneyCell extends ListCell<Journey> {
+        private BorderPane borderPane=new BorderPane();
+        private HBox routeHBox=new HBox();
+        private ImageView imageView;
+        private Text directionTxt = new Text();
+        private Text departureTxt = new Text();
+        private Text arrivalTxt = new Text();
+        private Line line = new Line();
+        private List<Circle> circles = new ArrayList<>();
+        private HBox durationHBox = new HBox();
+        private Text durationTxt = new Text();
+        private Pane pane;
+
+        public JourneyCell(){
+            borderPane.setLeft(departureTxt);
+            borderPane.setRight(arrivalTxt);
+            borderPane.setBottom(durationHBox);
+            durationHBox.getChildren().add(durationTxt);
+            borderPane.setTop(routeHBox);
+            routeHBox.getChildren().add(directionTxt);
+            routeHBox.getChildren().add(imageView);
+            borderPane.getStyleClass().add("journey");
+            routeHBox.getStyleClass().add("route");
+            departureTxt.getStyleClass().add("departure");
+            line.getStyleClass().add("deo-arr");
+            durationHBox.getStyleClass().add("duration");
+            borderPane.setCenter(pane);
+            pane.setPrefSize(0,0);
+            pane.getChildren().add(line);
+
+        }
+
+        @Override
+        public void updateItem(Journey journey,boolean empty){
+            if(journey != null){
+            departureTxt.setText(FormatterFr.formatTime( journey.depTime()));
+            arrivalTxt.setText(FormatterFr.formatTime(journey.arrTime()));
+            durationTxt.setText(FormatterFr.formatDuration( journey.duration()));
+            int temp = 0;
+            while (!(journey.legs().get(temp) instanceof Journey.Leg.Transport)){temp+=1;}
+            directionTxt.setText(FormatterFr.formatRouteDestination((Journey.Leg.Transport) journey.legs().get(temp)));
+            imageView.setImage  (VehicleIcons.iconFor(((Journey.Leg.Transport) journey.legs().get(temp)).vehicle()));
+            for(Journey.Leg leg: journey.legs()){
+                if (leg instanceof Journey.Leg.Foot){
+                    Circle circle = new Circle();
+                    circle.setRadius(3);
+                    circle.getStyleClass().add("transfer");
+                    pane.getChildren().add(circle);
+                    circles.add(circle);
+                    circle.setUserData((double)(Duration.between(journey.depTime(),leg.depTime())).dividedBy(journey.duration()));
+                }
+            }
+
+            pane = new Pane(){
+                @Override
+                public void layoutChildren(){
+                    line.setEndX(pane.getWidth()-10);
+                    line.setStartX(5);
+                    line.setStartY(pane.getHeight()/2);
+                    line.setStartY(pane.getHeight()/2);
+                    line.setEndY(pane.getHeight()/2);
+                    for (Circle circle: circles){
+                        circle.setCenterY(pane.getHeight()/2);
+                        circle.setCenterX((double)circle.getUserData()*(pane.getWidth()-10)+5);
+                    }
+                }
+
+            };
+            }
+
+
+        }
+    }
+}
