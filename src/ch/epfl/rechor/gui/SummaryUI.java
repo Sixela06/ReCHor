@@ -52,8 +52,7 @@ public record SummaryUI(Node rootNode, ObservableValue<Journey> selectedJourneyO
 
     }
 
-
-
+    
     public static class JourneyCell extends ListCell<Journey> {
         private BorderPane borderPane=new BorderPane();
         private HBox routeHBox=new HBox();
@@ -120,7 +119,6 @@ public record SummaryUI(Node rootNode, ObservableValue<Journey> selectedJourneyO
                         circle.setCenterX((double)circle.getUserData()*(pane.getWidth()-10)+5);
                     }
                 }
-
             };
             }
 
