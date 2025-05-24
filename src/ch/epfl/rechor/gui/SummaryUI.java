@@ -47,7 +47,7 @@ public record SummaryUI(Node rootNode, ObservableValue<Journey> selectedJourneyO
 
     public static Journey journeyselection(ObservableValue<List<Journey>>journeys,LocalTime time){
         int temp = 0;
-        while(time.getValue().isBefore(journeys.getValue().get(temp).depTime().toLocalTime())){temp+= 1;}
+        while(time.isBefore(journeys.getValue().get(temp).depTime().toLocalTime())){temp+= 1;}
         return journeys.getValue().get(temp);
 
     }
