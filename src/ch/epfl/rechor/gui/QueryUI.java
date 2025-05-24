@@ -8,18 +8,14 @@ import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.util.converter.LocalTimeStringConverter;
-
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.time.Month;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 
 public record QueryUI(Node rootNode, ObservableValue<String> depStopO,
                       ObservableValue<String> arrStopO, ObservableValue<LocalDate> dateO,
                       ObservableValue<LocalTime> timeO) {
-
-
 
     public static QueryUI create(StopIndex stopIndex){
         VBox root = new VBox();
@@ -56,7 +52,7 @@ public record QueryUI(Node rootNode, ObservableValue<String> depStopO,
 
         //Date Selection
         Label dateLabel = new Label("Date\u202f:");
-        DatePicker datePicker = new DatePicker(LocalDate.of(2025, Month.MARCH,20));
+        DatePicker datePicker = new DatePicker(LocalDate.now());
         datePicker.setPromptText("Date");
         datePicker.setId("date");
         //Time selection

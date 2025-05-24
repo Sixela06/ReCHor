@@ -31,13 +31,11 @@ import java.util.function.BiConsumer;
 public record SummaryUI(Node rootNode, ObservableValue<Journey> selectedJourneyO) {
     public static SummaryUI create(ObservableValue<List<Journey>> journeys, ObservableValue<LocalTime> time){
         ListView<Journey> listView = new ListView<>();
-        //System.out.println(journeys.getValue());
         listView.getStylesheets().add("summary.css");
         journeys.subscribe((oV)->{
             System.out.println("pass");
             ObservableList<Journey> journeysO = FXCollections.observableList(journeys.getValue());
             listView.setItems(journeysO);
-            //System.out.println(listView.getItems());
             listView.setCellFactory(lv -> new JourneyCell());
 
 
@@ -77,19 +75,19 @@ public record SummaryUI(Node rootNode, ObservableValue<Journey> selectedJourneyO
 
 
     public static class JourneyCell extends ListCell<Journey> {
-        private BorderPane borderPane=new BorderPane();
-        private HBox routeHBox=new HBox();
-        private ImageView imageView  = new ImageView();
-        private Text directionTxt = new Text();
-        private Text departureTxt = new Text();
-        private Text arrivalTxt = new Text();
-        private Line line = new Line();
-        private List<Circle> circles = new ArrayList<>();
-        private HBox durationHBox = new HBox();
-        private Text durationTxt = new Text();
+        private final BorderPane borderPane=new BorderPane();
+        private final HBox routeHBox = new HBox();
+        private final ImageView imageView  = new ImageView();
+        private final Text directionTxt = new Text();
+        private final Text departureTxt = new Text();
+        private final Text arrivalTxt = new Text();
+        private final Line line = new Line();
+        private final List<Circle> circles = new ArrayList<>();
+        private final HBox durationHBox = new HBox();
+        private final Text durationTxt = new Text();
         private Pane pane = new Pane();
-        private Circle firstCircle = new Circle();
-        private Circle lastCircle = new Circle();
+        private final Circle firstCircle = new Circle();
+        private final Circle lastCircle = new Circle();
 
         public JourneyCell(){
             borderPane.setLeft(departureTxt);
@@ -142,36 +140,38 @@ public record SummaryUI(Node rootNode, ObservableValue<Journey> selectedJourneyO
                 setText(null);
                 setGraphic(null);
             } else {
+                departureTxt.setText(FormatterFr.formatTime(journey.depTime()));
+                arrivalTxt.setText(FormatterFr.formatTime(journey.arrTime()));
+                durationTxt.setText(FormatterFr.formatDuration(journey.duration()));
+                int temp = 0;
+                while (!(journey.legs().get(temp) instanceof Journey.Leg.Transport)) {
+                    temp += 1;
+                }
+                directionTxt.setText(FormatterFr.formatRouteDestination((Journey.Leg.Transport)
+                                                                        journey.legs().get(temp)));
+                imageView.setImage(VehicleIcons.iconFor(((Journey.Leg.Transport)
+                                                            journey.legs().get(temp)).vehicle()));
+                imageView.setFitHeight(20);
+                imageView.setFitWidth(20);
+                circles.clear();
+                pane.getChildren().clear();
+                pane.getChildren().add(firstCircle);
+                pane.getChildren().add(lastCircle);
+                pane.getChildren().add(line);
+                for (Journey.Leg leg : journey.legs()) {
+                    if (leg instanceof Journey.Leg.Foot) {
+                        //System.out.println("hi");
+                        Circle circle = new Circle();
+                        circle.setRadius(3);
+                        circle.getStyleClass().add("transfer");
+                        circle.setUserData( ((double)(Duration.between(journey.depTime(),
+                                leg.depTime()).toMinutes())/((double)journey.duration().toMinutes())));
+                        //System.out.println("cerclepos "+circle.getUserData());
+                        circles.add(circle);
+                        pane.getChildren().add(circle);
 
-                    departureTxt.setText(FormatterFr.formatTime(journey.depTime()));
-                    arrivalTxt.setText(FormatterFr.formatTime(journey.arrTime()));
-                    durationTxt.setText(FormatterFr.formatDuration(journey.duration()));
-                    int temp = 0;
-                    while (!(journey.legs().get(temp) instanceof Journey.Leg.Transport)) {
-                        temp += 1;
                     }
-                    directionTxt.setText(FormatterFr.formatRouteDestination((Journey.Leg.Transport) journey.legs().get(temp)));
-                    imageView.setImage(VehicleIcons.iconFor(((Journey.Leg.Transport) journey.legs().get(temp)).vehicle()));
-                    imageView.setFitHeight(20);
-                    imageView.setFitWidth(20);
-                    circles.clear();
-                    pane.getChildren().clear();
-                    pane.getChildren().add(firstCircle);
-                    pane.getChildren().add(lastCircle);
-                    pane.getChildren().add(line);
-                    for (Journey.Leg leg : journey.legs()) {
-                        if (leg instanceof Journey.Leg.Foot) {
-                            //System.out.println("hi");
-                            Circle circle = new Circle();
-                            circle.setRadius(3);
-                            circle.getStyleClass().add("transfer");
-                            circle.setUserData( ((double)(Duration.between(journey.depTime(),leg.depTime()).toMinutes())/((double)journey.duration().toMinutes())));
-                            //System.out.println("cerclepos "+circle.getUserData());
-                            circles.add(circle);
-                            pane.getChildren().add(circle);
-
-                        }
-                    }
+                }
 
 
             }
