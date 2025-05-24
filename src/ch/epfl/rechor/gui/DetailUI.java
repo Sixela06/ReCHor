@@ -85,10 +85,13 @@ public record DetailUI(Node rootNode) {
 
 
         journey.subscribe(j -> {
+            legGrid.getChildren().clear();
+            annotationPane.getChildren().clear();
+            circlePairs.clear();
             if (j!=null) {
                 noJourney.setVisible(false);
                 journeyBox.setVisible(true);
-                displayDetailJourney(annotationPane, legGrid, journey.getValue(), circlePairs);
+                displayDetailJourney(legGrid, journey.getValue(), circlePairs);
                 displayButtons(scene, buttonsBox, journey.getValue());
             }
             else {
@@ -116,8 +119,9 @@ public record DetailUI(Node rootNode) {
         noJourney.getChildren().add(noJourneyTxt);
     }
 
-    private static void displayDetailJourney(Pane annotationPane, GridPane legGrid,
+    private static void displayDetailJourney(GridPane legGrid,
                                              Journey journey, Map<Circle,Circle> circlePairs) {
+
         int row = 0;
         for (Journey.Leg leg: journey.legs()){
             if (leg instanceof Journey.Leg.Transport transportLeg){
@@ -192,6 +196,7 @@ public record DetailUI(Node rootNode) {
     private static void displayButtons(Scene scene,  HBox buttonsBox ,Journey journey){
 
         buttonsBox.setId("buttons");
+        buttonsBox.getChildren().clear();
         Button mapButton = new Button("Carte");
         mapButton.setOnAction( e-> openMapOnBrowser(journey));
         Button calendarButton = new Button("Calendrier");

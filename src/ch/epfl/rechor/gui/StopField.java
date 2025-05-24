@@ -124,6 +124,9 @@ public record StopField(TextField textField,  ObservableValue<String> stopO) {
 
 
     public void setTo(String stopName){
+        if (stopO instanceof StringProperty){
+            ((StringProperty) stopO).setValue(stopName);
+        }
         textField.setText(stopName);
     }
 }

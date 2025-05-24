@@ -43,7 +43,6 @@ public class Main extends Application {
             SplitPane splitPane = new SplitPane();
             QueryUI queryUI = QueryUI.create(stopIndex);
 
-
             profileObservable = Bindings.createObjectBinding( () -> {
                 //System.out.println("in ");
                 LocalDate date = queryUI.dateO().getValue();
@@ -51,7 +50,7 @@ public class Main extends Application {
                 //System.out.println("arrStation: " + arrStation + ", date: " + date);
                 if (date != null && arrStation != null && !arrStation.isEmpty()) {
                     Router router = new Router(timeTable);
-                    System.out.println("routing...");
+                    System.out.println("routing... ArrStation: " + arrStation);
                     return router.profile(date, stationId(stations, arrStation));
                 }
                 else {
@@ -67,30 +66,42 @@ public class Main extends Application {
                         //System.out.println("depStation: " + depStation + " " + queryUI.timeO().getValue());
                         //System.out.println("date: " + profileObservable.getValue().date());
                         if (profileObservable.getValue() != null && depStation != null && !depStation.isEmpty() && queryUI.timeO().getValue() != null) {
+                            System.out.println("Extracting, depStation: " + depStation);
                             journeys = JourneyExtractor.journeys(profileObservable.getValue(), stationId(stations, depStation));
-                            System.out.println("Extracting");
+
                         }
-                        return journeys;
+                        return journeys; 
                     },
                     profileObservable, queryUI.depStopO(), queryUI.timeO() );
 
 
-            allJourneysObservable.subscribe(x -> System.out.println(x));
+            allJourneysObservable.subscribe(journeys -> {
+                splitPane.getItems().clear();
+                SummaryUI summaryUI = null;
+                DetailUI detailUI;
+
+                if (journeys != null) {
+                    summaryUI = SummaryUI.create(new SimpleObjectProperty<>(journeys), queryUI.timeO());
+                }
+                ObservableValue<Journey> selectedJourney = summaryUI == null ? new SimpleObjectProperty<>(null) : summaryUI.selectedJourneyO();
+                detailUI = DetailUI.create(selectedJourney);
+                splitPane.getItems().addAll(summaryUI == null ? new VBox() : summaryUI.rootNode(), detailUI.rootNode());
+
+            });
 
 
-            VBox vBox = new VBox();
-            Label summary = new Label("SummaryUI to come ");
-            vBox.getChildren().add(summary);
+//            VBox vBox = new VBox();
+//            Label summary = new Label("SummaryUI to come ");
+//            vBox.getChildren().add(summary);
 
 
 
-            Journey journey = null;
-            ObservableValue<Journey> journeyO = new SimpleObjectProperty<>(journey);
-            DetailUI detailUI = DetailUI.create(journeyO);
+//            Journey journey = null;
+//            ObservableValue<Journey> journeyO = new SimpleObjectProperty<>(journey);
 
 
 
-            splitPane.getItems().addAll(vBox, detailUI.rootNode());
+
 
             root.setTop(queryUI.rootNode());
             root.setCenter(splitPane);
