@@ -33,8 +33,11 @@ public record SummaryUI(Node rootNode, ObservableValue<Journey> selectedJourneyO
         listView.getStylesheets().add("summary.css");
         journeys.subscribe((oV,nV)->{
             listView.setItems((ObservableList<Journey>) oV);
-            listView.getSelectionModel().select(SummaryUI.journeyselection(journeys,time));
+            listView.getSelectionModel().select(SummaryUI.journeyselection(journeys,time.getValue()));
 
+        });
+        time.subscribe((oT,nT)->{
+            listView.getSelectionModel().select(SummaryUI.journeyselection(journeys, nT));
         });
         listView.setCellFactory(lv -> new JourneyCell());
 
@@ -42,13 +45,13 @@ public record SummaryUI(Node rootNode, ObservableValue<Journey> selectedJourneyO
         return new SummaryUI(listView,listView.getSelectionModel().selectedItemProperty());
     }
 
-    public static Journey journeyselection(ObservableValue<List<Journey>>journeys,ObservableValue<LocalTime> time){
+    public static Journey journeyselection(ObservableValue<List<Journey>>journeys,LocalTime time){
         int temp = 0;
         while(time.getValue().isBefore(journeys.getValue().get(temp).depTime().toLocalTime())){temp+= 1;}
         return journeys.getValue().get(temp);
 
     }
-    
+
 
 
     public static class JourneyCell extends ListCell<Journey> {
