@@ -37,20 +37,40 @@ public record SummaryUI(Node rootNode, ObservableValue<Journey> selectedJourneyO
             System.out.println("pass");
             ObservableList<Journey> journeysO = FXCollections.observableList(journeys.getValue());
             listView.setItems(journeysO);
-            System.out.println(listView.getItems());
-            listView.getSelectionModel().select(SummaryUI.journeyselection(journeys,time.getValue()));
+            //System.out.println(listView.getItems());
             listView.setCellFactory(lv -> new JourneyCell());
+
+
         });
+
+        time.subscribe(t -> {
+            journeySelection(listView, time.getValue());
+        });
+
+
+
+
 
 
 
         return new SummaryUI(listView,listView.getSelectionModel().selectedItemProperty());
     }
 
-    public static Journey journeyselection(ObservableValue<List<Journey>>journeys,LocalTime time){
-        int temp = 0;
-        while(time.isBefore(journeys.getValue().get(temp).depTime().toLocalTime())){temp+= 1;}
-        return journeys.getValue().get(temp);
+    public static void journeySelection(ListView<Journey> listView,LocalTime time){
+
+        Journey selectedJourney = null;
+        for (Journey j : listView.getItems()){
+            LocalTime depTime = j.depTime().toLocalTime();
+            if (!depTime.isBefore(time)){
+                selectedJourney = j;
+                break;
+            }
+        }
+
+        if (selectedJourney != null){
+            listView.getSelectionModel().select(selectedJourney);
+            listView.scrollTo(listView.getSelectionModel().getSelectedIndex());
+        }
 
     }
     
@@ -141,12 +161,12 @@ public record SummaryUI(Node rootNode, ObservableValue<Journey> selectedJourneyO
                     pane.getChildren().add(line);
                     for (Journey.Leg leg : journey.legs()) {
                         if (leg instanceof Journey.Leg.Foot) {
-                            System.out.println("hi");
+                            //System.out.println("hi");
                             Circle circle = new Circle();
                             circle.setRadius(3);
                             circle.getStyleClass().add("transfer");
                             circle.setUserData( ((double)(Duration.between(journey.depTime(),leg.depTime()).toMinutes())/((double)journey.duration().toMinutes())));
-                            System.out.println("cerclepos "+circle.getUserData());
+                            //System.out.println("cerclepos "+circle.getUserData());
                             circles.add(circle);
                             pane.getChildren().add(circle);
 
