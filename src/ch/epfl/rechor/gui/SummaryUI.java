@@ -5,6 +5,7 @@ import ch.epfl.rechor.journey.Journey;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Cell;
@@ -81,60 +82,74 @@ public record SummaryUI(Node rootNode, ObservableValue<Journey> selectedJourneyO
             departureTxt.getStyleClass().add("departure");
             line.getStyleClass().add("deo-arr");
             durationHBox.getStyleClass().add("duration");
-            pane.setPrefSize(0,0);
-            pane.getChildren().add(line);
+            pane = new Pane() {
+                @Override
+                public void layoutChildren() {
+                    line.setEndX(pane.getWidth() - 10);
+                    line.setStartX(5);
+                    line.setStartY(pane.getHeight() / 2);
+                    line.setStartY(pane.getHeight() / 2);
+                    line.setEndY(pane.getHeight() / 2);
+                    for (Circle circle: circles) {
+                        circle.setCenterY(pane.getHeight() / 2);
+                        circle.setCenterX((double) circle.getUserData() * (pane.getWidth() - 10) + 5);
+                    }
+                }
+
+
+            };
+            pane.setPrefSize(0, 0);
             borderPane.setCenter(pane);
+
+
 
 
         }
 
         @Override
         public void updateItem(Journey journey,boolean empty){
-            if(journey != null){
-            departureTxt.setText(FormatterFr.formatTime( journey.depTime()));
-            arrivalTxt.setText(FormatterFr.formatTime(journey.arrTime()));
-            durationTxt.setText(FormatterFr.formatDuration( journey.duration()));
-            int temp = 0;
-            while (!(journey.legs().get(temp) instanceof Journey.Leg.Transport)){temp+=1;}
-            directionTxt.setText(FormatterFr.formatRouteDestination((Journey.Leg.Transport) journey.legs().get(temp)));
-            imageView.setImage  (VehicleIcons.iconFor(((Journey.Leg.Transport) journey.legs().get(temp)).vehicle()));
-            imageView.setFitHeight(20);
-            imageView.setFitWidth(20);
-            for(Journey.Leg leg: journey.legs()){
-                if (leg instanceof Journey.Leg.Foot){
-                    Circle circle = new Circle();
-                    circle.setRadius(3);
-                    circle.getStyleClass().add("transfer");
-                    pane.getChildren().add(circle);
-                    circles.add(circle);
-                    circle.setUserData((double)(Duration.between(journey.depTime(),leg.depTime())).dividedBy(journey.duration()));
-                }
-            }
+            super.updateItem(journey,empty);
+            if (empty || journey == null) {
+                // Cellule vide : réinitialiser
+                setText(null);
+                setGraphic(null);
+            } else {
 
-            pane = new Pane(){
-                @Override
-                public void layoutChildren(){
-                    line.setEndX(pane.getWidth()-10);
-                    line.setStartX(5);
-                    line.setStartY(pane.getHeight()/2);
-                    line.setStartY(pane.getHeight()/2);
-                    line.setEndY(pane.getHeight()/2);
-                    for (Circle circle: circles){
-                        circle.setCenterY(pane.getHeight()/2);
-                        circle.setCenterX((double)circle.getUserData()*(pane.getWidth()-10)+5);
-                        setGraphic(circle);
+                    departureTxt.setText(FormatterFr.formatTime(journey.depTime()));
+                    arrivalTxt.setText(FormatterFr.formatTime(journey.arrTime()));
+                    durationTxt.setText(FormatterFr.formatDuration(journey.duration()));
+                    int temp = 0;
+                    while (!(journey.legs().get(temp) instanceof Journey.Leg.Transport)) {
+                        temp += 1;
                     }
-                    setGraphic(line);
+                    directionTxt.setText(FormatterFr.formatRouteDestination((Journey.Leg.Transport) journey.legs().get(temp)));
+                    imageView.setImage(VehicleIcons.iconFor(((Journey.Leg.Transport) journey.legs().get(temp)).vehicle()));
+                    imageView.setFitHeight(20);
+                    imageView.setFitWidth(20);
+                    circles.clear();
+                    pane.getChildren().clear();
+                    pane.getChildren().add(line);
+                    for (Journey.Leg leg : journey.legs()) {
+                        if (leg instanceof Journey.Leg.Foot) {
+                            System.out.println("hi");
+                            Circle circle = new Circle();
+                            circle.setRadius(3);
+                            circle.getStyleClass().add("transfer");
+                            circle.setUserData( ((double)(Duration.between(journey.depTime(),leg.depTime()).toMinutes())/((double)journey.duration().toMinutes())));
+                            System.out.println("cerclepos "+circle.getUserData());
+                            circles.add(circle);
+                            pane.getChildren().add(circle);
 
-                }
 
-            };
+
+                        }
+                    }
+
+
             }
-
-
             setGraphic(borderPane);
 
 
+            }
         }
     }
-}
