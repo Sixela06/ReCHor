@@ -42,6 +42,7 @@ public record StopField(TextField textField,  ObservableValue<String> stopO) {
         ListView<String> suggestionsLV = new ListView<>();
         ObservableValue<String> OText = textField.textProperty();
         suggestionsLV.setMaxHeight(POPUP_HEIGHT);
+        suggestionsLV.setPrefWidth(POPUP_WIDTH);
         suggestionsLV.setFocusTraversable(false);
         List<Subscription> subscriptions = new ArrayList<>();
         StringProperty stopO = new SimpleStringProperty(DEFAULT_TEXT);
@@ -72,30 +73,29 @@ public record StopField(TextField textField,  ObservableValue<String> stopO) {
                                     bounds.getMinX(),
                                     bounds.getMaxY()
                             );
-                    popup.setAnchorX(textFieldPos.getX());
-                    popup.setAnchorY(textFieldPos.getY());
+                    if (!popup.isShowing()) {
+                        popup.show(textField, textFieldPos.getX(),textFieldPos.getY());
+                    }
                 });
                 subscriptions.add(boundsSub);
 
 
                 // When selected, show the MAX_SUGGESTIONS number of suggestions in the popup preview
-                if (!popup.isShowing()) {
-                    Subscription textSub = OText.subscribe(s -> {
-                        List<String> suggestions = stopIndex.stopsMatching(s, MAX_SUGGESTIONS);
-                        ObservableList<String> Osuggestions = FXCollections.observableArrayList(suggestions);
-                        popup.getContent().clear();
-                        suggestionsLV.getItems().clear();
-                        if (!suggestions.isEmpty()) {
-                            popup.getContent().add(suggestionsLV);
-                            suggestionsLV.getItems().addAll(Osuggestions);
-                            suggestionsLV.getSelectionModel().select(0);
-                        }
-                    });
-                    popup.show(textField, 0,0);
-                    subscriptions.add(textSub);
-                }
+                Subscription textSub = OText.subscribe(s -> {
+                    List<String> suggestions = stopIndex.stopsMatching(s, MAX_SUGGESTIONS);
+                    ObservableList<String> Osuggestions = FXCollections.observableArrayList(suggestions);
+                    popup.getContent().clear();
+                    suggestionsLV.getItems().clear();
+                    if (!suggestions.isEmpty()) {
+                        popup.getContent().add(suggestionsLV);
+                        suggestionsLV.getItems().addAll(Osuggestions);
+                        suggestionsLV.getSelectionModel().select(0);
+                    }
+                });
+                subscriptions.add(textSub);
 
-                suggestionsLV.setPrefWidth(POPUP_WIDTH);
+
+
             }
             else{
                 // When unselected, hide the popup set the value to the textField and unsubscribe

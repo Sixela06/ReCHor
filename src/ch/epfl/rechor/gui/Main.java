@@ -10,7 +10,9 @@ import ch.epfl.rechor.timetable.Stations;
 import ch.epfl.rechor.timetable.TimeTable;
 import ch.epfl.rechor.timetable.mapped.FileTimeTable;
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
+import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ObservableValue;
 import javafx.scene.Scene;
@@ -25,7 +27,7 @@ import java.time.LocalDate;
 import java.util.*;
 
 public class Main extends Application {
-    private ObservableValue<Profile> profileObservable;
+    private Profile cachedProfile = null;
     private ObservableValue<List<Journey>> allJourneysObservable;
 
     public static void main(String[] args) {
@@ -39,34 +41,28 @@ public class Main extends Application {
                     FileTimeTable.in(Path.of("timetable")));
             StopIndex stopIndex = new StopIndex(allNames(timeTable), alternateNamesMap(timeTable));
             Stations stations = timeTable.stations();
+            Router router = new Router(timeTable);
             BorderPane root = new BorderPane();
             Scene scene = new Scene(root);
             SplitPane splitPane = new SplitPane();
             QueryUI queryUI = QueryUI.create(stopIndex);
 
-            // create a profile only when the date or the arrivalStop changes
-            profileObservable = Bindings.createObjectBinding(() -> {
-                LocalDate date = queryUI.dateO().getValue();
-                String arrStation = queryUI.arrStopO().getValue();
-                if (date != null && arrStation != null && !arrStation.isEmpty()) {
-                    Router router = new Router(timeTable);
-                    return router.profile(date, stationId(stations, arrStation));
-                } else {
-                    return null;
-                }
-
-            }, queryUI.arrStopO(), queryUI.dateO());
 
             //Extract the journey when the profile, or the departure stop is changed
             allJourneysObservable = Bindings.createObjectBinding(() -> {
-                List<Journey> journeys = null;
                 String depStation = queryUI.depStopO().getValue();
-                Profile profile = profileObservable.getValue();
-                if (profile != null && depStation != null && !depStation.isEmpty()) {
-                    journeys = JourneyExtractor.journeys(profile, stationId(stations, depStation));
+                String arrStation = queryUI.arrStopO().getValue();
+                LocalDate date = queryUI.dateO().getValue();
+
+                if (arrStation != null && !arrStation.isEmpty() && date != null) {
+                    int arrStationId = stationId(stations, arrStation);
+                    Profile profile = getOrUpdateProfile(router, date, arrStationId);
+                    if (depStation != null && !depStation.isEmpty()) {
+                        return JourneyExtractor.journeys(profile, stationId(stations, depStation));
+                    }
                 }
-                return journeys;
-            }, profileObservable, queryUI.depStopO());
+                return null;
+            }, queryUI.arrStopO(), queryUI.dateO(), queryUI.depStopO());
 
             //Update the splitPane containing the SummaryUI object and the DetailUI object
             allJourneysObservable.subscribe(journeys -> {
@@ -94,10 +90,34 @@ public class Main extends Application {
             primaryStage.setMinHeight(600);
             primaryStage.setTitle("ReCHor");
             primaryStage.show();
+            Platform.runLater(() -> scene.lookup("#depStop").requestFocus());
 
         } catch (IOException e) {
             System.err.println(e + "Failed to load timetable");
         }
+    }
+
+    /**
+     * Updates or initializes the cached profile if its parameters do not match with the provided
+     * ones.
+     * @param router the router
+     * @param date the new date
+     * @param arrStationId the new arrival station id
+     * @return a profile corresponding to the given parameters
+     */
+    private Profile getOrUpdateProfile(Router router, LocalDate date, int arrStationId) {
+        int cachedArrStationId;
+        LocalDate cachedDate;
+        if (cachedProfile == null) {
+            cachedProfile = router.profile(date, arrStationId);;
+        } else {
+            cachedArrStationId = cachedProfile.arrStationId();
+            cachedDate = cachedProfile.date();
+            if (!cachedDate.equals(date) || cachedArrStationId != arrStationId){
+                cachedProfile = router.profile(date, arrStationId);
+            }
+        }
+        return cachedProfile;
     }
 
     /**

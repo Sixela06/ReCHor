@@ -33,7 +33,6 @@ public record SummaryUI(Node rootNode, ObservableValue<Journey> selectedJourneyO
         ListView<Journey> listView = new ListView<>();
         listView.getStylesheets().add("summary.css");
         journeys.subscribe((oV)->{
-            System.out.println("pass");
             ObservableList<Journey> journeysO = FXCollections.observableList(journeys.getValue());
             listView.setItems(journeysO);
             listView.setCellFactory(lv -> new JourneyCell());

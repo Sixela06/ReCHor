@@ -224,7 +224,6 @@ public record DetailUI(Node rootNode) {
     private static void openMapOnBrowser(Journey journey) {
         try {
             Json.JObject jsonJourney = JourneyGeoJsonConverter.toGeoJson(journey);
-            System.out.println(jsonJourney);
             URI url = new URI(
                     "https",
                     "umap.osm.ch",
