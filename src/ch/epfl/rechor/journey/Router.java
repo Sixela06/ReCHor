@@ -44,7 +44,6 @@ public record Router(TimeTable timeTable) {
             int connDepTime = connections.depMins(currentConnection);
             int connArrTime = connections.arrMins(currentConnection);
 
-            //System.out.println(connectionDepTime);
 
             //Marcher
             if (walkingTimes[connArrStationId] != -1) {

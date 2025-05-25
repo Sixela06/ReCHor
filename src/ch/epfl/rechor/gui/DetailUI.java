@@ -1,5 +1,4 @@
 package ch.epfl.rechor.gui;
-
 import ch.epfl.rechor.FormatterFr;
 import ch.epfl.rechor.Json;
 import ch.epfl.rechor.journey.Journey;
@@ -21,7 +20,6 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Line;
 import javafx.stage.FileChooser;
-
 import java.awt.*;
 import java.io.File;
 import java.io.IOException;
@@ -34,13 +32,26 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Creates a detailed view of a journey
+ * @param rootNode of the component
+ */
 public record DetailUI(Node rootNode) {
+    private static final int CIRCLE_RADIUS = 4;
+    private static final int ICON_SIZE = 31;
+
+    /**
+     * Creates a detailed view of the selected Journey that is updated when the observed journey
+     * changes.
+     * @param journey an observable journey
+     * @return a DetailUI of the corresponding journey
+     */
     public static DetailUI create(ObservableValue<Journey> journey) {
+        //initialise all components;
         ScrollPane scrollPane = new ScrollPane();
         scrollPane.setFitToHeight(true);
         scrollPane.setFitToWidth(true);
-        scrollPane.getStylesheets().add(DetailUI.class.getResource("/detail.css")
-                .toExternalForm());
+        scrollPane.getStylesheets().add("detail.css");
 
         Scene scene = new Scene(scrollPane);
         StackPane stackPane1 = new StackPane();
@@ -81,23 +92,24 @@ public record DetailUI(Node rootNode) {
         legGrid.setId("legs");
 
         HBox buttonsBox = new HBox();
+        buttonsBox.setId("buttons");
+
+        Label noJourneyTxt = new Label("Aucun Voyage");
+        noJourney.getChildren().add(noJourneyTxt);
 
 
-
+        //update the components corresponding to the journey
         journey.subscribe(j -> {
-            legGrid.getChildren().clear();
-            annotationPane.getChildren().clear();
-            circlePairs.clear();
+
             if (j!=null) {
                 noJourney.setVisible(false);
                 journeyBox.setVisible(true);
-                displayDetailJourney(legGrid, journey.getValue(), circlePairs);
+                displayDetailJourney(annotationPane ,legGrid, journey.getValue(), circlePairs);
                 displayButtons(scene, buttonsBox, journey.getValue());
             }
             else {
                 noJourney.setVisible(true);
                 journeyBox.setVisible(false);
-                displayNoJourneys(noJourney);
             }
         });
 
@@ -106,23 +118,26 @@ public record DetailUI(Node rootNode) {
         stackPane1.getChildren().addAll(journeyBox, noJourney);
         scrollPane.setContent(stackPane1);
 
-
         return new DetailUI(scene.getRoot());
 
     }
 
 
-
-
-    private static void displayNoJourneys(VBox noJourney){
-        Label noJourneyTxt = new Label("Aucun Voyage");
-        noJourney.getChildren().add(noJourneyTxt);
-    }
-
-    private static void displayDetailJourney(GridPane legGrid,
+    /**
+     * Adds the corresponding "legs" GridPane and "annotations" Pane to the scene graph
+     * @param annotationPane the Pane containing the annotations
+     * @param legGrid the grid containing the journey details
+     * @param journey the journey to display
+     * @param circlePairs the map of circles to join in the annotationPane
+     */
+    private static void displayDetailJourney(Pane annotationPane,GridPane legGrid,
                                              Journey journey, Map<Circle,Circle> circlePairs) {
 
         int row = 0;
+        legGrid.getChildren().clear();
+        annotationPane.getChildren().clear();
+        circlePairs.clear();
+
         for (Journey.Leg leg: journey.legs()){
             if (leg instanceof Journey.Leg.Transport transportLeg){
                 Label depTime = new Label(FormatterFr.formatTime(leg.depTime()));
@@ -132,13 +147,20 @@ public record DetailUI(Node rootNode) {
                 Label arrStation = new Label(leg.arrStop().name());
                 Label arrPlatform = new Label(FormatterFr.formatPlatformName(leg.arrStop()));
                 Label destination = new Label(FormatterFr.formatRouteDestination(transportLeg));
-
                 Vehicle currentVehicle = transportLeg.vehicle();
                 ImageView vehicleIcon = new ImageView(VehicleIcons.iconFor(currentVehicle));
-                vehicleIcon.setFitHeight(31);
-                vehicleIcon.setFitWidth(31);
-
                 VBox dropdownBox = new VBox();
+                Circle depCircle = new Circle(CIRCLE_RADIUS);
+                Circle arrCircle = new Circle(CIRCLE_RADIUS);
+
+                circlePairs.put(depCircle, arrCircle);
+                GridPane.setValignment(vehicleIcon, VPos.TOP);
+                vehicleIcon.setFitHeight(ICON_SIZE);
+                vehicleIcon.setFitWidth(ICON_SIZE);
+                depTime.getStyleClass().add("departure");
+                depPlatform.getStyleClass().add("departure");
+
+                // create the DropDown menu (Accordion) with the intermediate steps
                 if (!transportLeg.intermediateStops().isEmpty()){
                     List<Journey.Leg.IntermediateStop> intermediateStops = transportLeg.intermediateStops();
                     int numberOfStops = intermediateStops.size();
@@ -157,21 +179,13 @@ public record DetailUI(Node rootNode) {
                     TitledPane t = new TitledPane(title, intermediateBox);
                     Accordion accordion = new Accordion();
                     accordion.getPanes().addAll(t);
-
-
                     dropdownBox.setAlignment(Pos.TOP_LEFT);
                     dropdownBox.getChildren().addAll(destination, accordion);
                     GridPane.setColumnSpan(dropdownBox, 2);
                     GridPane.setValignment(destination, VPos.TOP);
-                    //legGrid.add(t1Box, 2, row+1);
                 }
-                Circle depCircle = new Circle(3);
-                Circle arrCircle = new Circle(3);
-                circlePairs.put(depCircle, arrCircle);
-                depTime.getStyleClass().add("departure");
-                depPlatform.getStyleClass().add("departure");
-                GridPane.setValignment(vehicleIcon, VPos.TOP);
 
+                // Add the elements to the gridPane
                 legGrid.addRow(row++, depTime, depCircle,depStation,depPlatform);
                 legGrid.add(vehicleIcon, 0, row);
                 legGrid.add(dropdownBox, 2, row++);
@@ -185,28 +199,28 @@ public record DetailUI(Node rootNode) {
 
         }
 
-
-
-
-
-
     }
 
-
+    /**
+     * Adds the buttons to the scene graph
+     * @param scene the scene
+     * @param buttonsBox the button's parent
+     * @param journey the journey
+     */
     private static void displayButtons(Scene scene,  HBox buttonsBox ,Journey journey){
-
-        buttonsBox.setId("buttons");
         buttonsBox.getChildren().clear();
         Button mapButton = new Button("Carte");
-        mapButton.setOnAction( e-> openMapOnBrowser(journey));
         Button calendarButton = new Button("Calendrier");
+        mapButton.setOnAction( e-> openMapOnBrowser(journey));
         calendarButton.setOnAction(e-> exportCalendar(scene, journey));
         buttonsBox.getChildren().addAll(mapButton, calendarButton);
-
     }
 
 
-
+    /**
+     * Opens a map of the journey on the browser
+     * @param journey the journey
+     */
     private static void openMapOnBrowser(Journey journey) {
         try {
             Json.JObject jsonJourney = JourneyGeoJsonConverter.toGeoJson(journey);
@@ -226,6 +240,11 @@ public record DetailUI(Node rootNode) {
 
     }
 
+    /**
+     * Opens a file dialog to export the iCalendar file corresponding to the journey
+     * @param scene the scene
+     * @param journey the journey
+     */
     private static void exportCalendar(Scene scene, Journey journey) {
         FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle("Journey");
@@ -247,9 +266,5 @@ public record DetailUI(Node rootNode) {
             }
 
         }
-
-
-
-
     }
 }

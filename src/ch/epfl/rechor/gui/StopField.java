@@ -1,45 +1,50 @@
 package ch.epfl.rechor.gui;
 
 import ch.epfl.rechor.StopIndex;
-import ch.epfl.rechor.timetable.TimeTable;
-import javafx.beans.property.ObjectProperty;
-import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-import javafx.geometry.Bounds;
 import javafx.geometry.Point2D;
-
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyEvent;
-
 import javafx.stage.Popup;
 import javafx.util.Subscription;
-
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Creates a StopField
+ * @param textField
+ * @param stopO
+ */
 public record StopField(TextField textField,  ObservableValue<String> stopO) {
-    public StopField{
+    private static final int MAX_SUGGESTIONS = 30;
+    private static final int POPUP_WIDTH = 240;
+    private static final int POPUP_HEIGHT = 240;
+    private static final String DEFAULT_TEXT = "";
 
-    }
-
+    /**
+     * Creates a StopField where it is possible to search for all stops indexed by the StopIndex
+     * object
+     * @param stopIndex the stopIndex
+     * @return a StopField
+     */
     public static StopField create(StopIndex stopIndex) {
 
         TextField textField = new TextField();
-        textField.setText("");
+        textField.setText(DEFAULT_TEXT);
         textField.setEditable(true);
         Popup popup = new Popup();
         popup.setHideOnEscape(false);
         ListView<String> suggestionsLV = new ListView<>();
         ObservableValue<String> OText = textField.textProperty();
-        suggestionsLV.setMaxHeight(240);
+        suggestionsLV.setMaxHeight(POPUP_HEIGHT);
         suggestionsLV.setFocusTraversable(false);
         List<Subscription> subscriptions = new ArrayList<>();
-        StringProperty stopO = new SimpleStringProperty("");
+        StringProperty stopO = new SimpleStringProperty(DEFAULT_TEXT);
 
         textField.addEventHandler(KeyEvent.KEY_PRESSED, event -> {
             int currentIndex = suggestionsLV.getSelectionModel().getSelectedIndex();
@@ -59,11 +64,24 @@ public record StopField(TextField textField,  ObservableValue<String> stopO) {
 
         textField.focusedProperty().subscribe(selected -> {
             if (selected) {
-                //System.out.println("selected");
+
+                //When selected, set the popup anchor to be just under the textField
+                Subscription boundsSub = textField.boundsInLocalProperty().subscribe(bounds -> {
+                    Point2D textFieldPos =
+                            textField.localToScreen(
+                                    bounds.getMinX(),
+                                    bounds.getMaxY()
+                            );
+                    popup.setAnchorX(textFieldPos.getX());
+                    popup.setAnchorY(textFieldPos.getY());
+                });
+                subscriptions.add(boundsSub);
+
+
+                // When selected, show the MAX_SUGGESTIONS number of suggestions in the popup preview
                 if (!popup.isShowing()) {
                     Subscription textSub = OText.subscribe(s -> {
-
-                        List<String> suggestions = stopIndex.stopsMatching(s, 30);
+                        List<String> suggestions = stopIndex.stopsMatching(s, MAX_SUGGESTIONS);
                         ObservableList<String> Osuggestions = FXCollections.observableArrayList(suggestions);
                         popup.getContent().clear();
                         suggestionsLV.getItems().clear();
@@ -72,32 +90,16 @@ public record StopField(TextField textField,  ObservableValue<String> stopO) {
                             suggestionsLV.getItems().addAll(Osuggestions);
                             suggestionsLV.getSelectionModel().select(0);
                         }
-
-
                     });
+                    popup.show(textField, 0,0);
                     subscriptions.add(textSub);
-                    if (!popup.isShowing()) {
-                        popup.show(textField, 0,0);
-                    }
-
-
                 }
-                Subscription boundsSub = textField.boundsInLocalProperty().subscribe(bounds -> {
-                    //System.out.println("changed");
-                    Point2D textFieldPos =
-                            textField.localToScreen(
-                                    bounds.getMinX(),
-                                    bounds.getMaxY()
-                            );
-                    //System.out.println(textFieldPos.getX());
-                    popup.setAnchorX(textFieldPos.getX());
-                    popup.setAnchorY(textFieldPos.getY());
-                });
 
-                subscriptions.add(boundsSub);
-                suggestionsLV.setPrefWidth(240);
+                suggestionsLV.setPrefWidth(POPUP_WIDTH);
             }
             else{
+                // When unselected, hide the popup set the value to the textField and unsubscribe
+                // all subscriptions
                 popup.hide();
                 String currentSelection = suggestionsLV.getSelectionModel().getSelectedItem();
                 if (currentSelection != null && !suggestionsLV.getItems().isEmpty()){
@@ -107,9 +109,9 @@ public record StopField(TextField textField,  ObservableValue<String> stopO) {
                     }
 
                 } else if (suggestionsLV.getItems().isEmpty()) {
-                    textField.setText("");
+                    textField.setText(DEFAULT_TEXT);
                     if (!stopO.getValue().equals(currentSelection)){
-                        stopO.setValue("");
+                        stopO.setValue(DEFAULT_TEXT);
                     }
                 }
 
@@ -122,7 +124,10 @@ public record StopField(TextField textField,  ObservableValue<String> stopO) {
         return new StopField(textField, (ObservableValue<String>) stopO);
     }
 
-
+    /**
+     * Sets the StopField's value to the stopName
+     * @param stopName the stopName to be set
+     */
     public void setTo(String stopName){
         if (stopO instanceof StringProperty){
             ((StringProperty) stopO).setValue(stopName);

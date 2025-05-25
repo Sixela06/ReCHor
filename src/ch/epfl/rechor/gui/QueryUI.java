@@ -16,10 +16,19 @@ import java.time.format.DateTimeFormatterBuilder;
 public record QueryUI(Node rootNode, ObservableValue<String> depStopO,
                       ObservableValue<String> arrStopO, ObservableValue<LocalDate> dateO,
                       ObservableValue<LocalTime> timeO) {
+    private static final LocalTime DEFAULT_TIME = LocalTime.now();
+    private static final LocalDate DEFAULT_DATE = LocalDate.now();
 
+
+    /**
+     * Builds the queryUI containing the textfields for the departure stop, arrival stop,
+     * date and time
+     * @param stopIndex the stopIndex object allowing to search for a station
+     * @return a queryUI
+     */
     public static QueryUI create(StopIndex stopIndex){
         VBox root = new VBox();
-        root.getStylesheets().add(QueryUI.class.getResource("/query.css").toExternalForm());
+        root.getStylesheets().add("query.css");
 
         HBox hBox1 = new HBox(10);
         HBox hBox2 = new HBox(10);
@@ -52,9 +61,10 @@ public record QueryUI(Node rootNode, ObservableValue<String> depStopO,
 
         //Date Selection
         Label dateLabel = new Label("Date\u202f:");
-        DatePicker datePicker = new DatePicker(LocalDate.now());
+        DatePicker datePicker = new DatePicker(DEFAULT_DATE);
         datePicker.setPromptText("Date");
         datePicker.setId("date");
+
         //Time selection
         Label timeLabel = new Label("Time\u202f:");
         TextField timeField = new TextField();
@@ -63,7 +73,7 @@ public record QueryUI(Node rootNode, ObservableValue<String> depStopO,
         LocalTimeStringConverter converter = new LocalTimeStringConverter(timeToChain, chainToTime);
         TextFormatter<LocalTime> txtFormatter = new TextFormatter<>(converter);
         timeField.setTextFormatter(txtFormatter);
-        timeField.setText(timeToChain.format(LocalTime.now()));
+        timeField.setText(timeToChain.format(DEFAULT_TIME));
 
         hBox2.getChildren().addAll(dateLabel, datePicker, timeLabel, timeField);
 

@@ -74,7 +74,7 @@ public record SummaryUI(Node rootNode, ObservableValue<Journey> selectedJourneyO
     
 
 
-    public static class JourneyCell extends ListCell<Journey> {
+    private static class JourneyCell extends ListCell<Journey> {
         private final BorderPane borderPane=new BorderPane();
         private final HBox routeHBox = new HBox();
         private final ImageView imageView  = new ImageView();
@@ -133,7 +133,7 @@ public record SummaryUI(Node rootNode, ObservableValue<Journey> selectedJourneyO
         }
 
         @Override
-        public void updateItem(Journey journey,boolean empty){
+        public void updateItem(Journey journey, boolean empty){
             super.updateItem(journey,empty);
             if (empty || journey == null) {
                 // Cellule vide : réinitialiser
@@ -172,7 +172,6 @@ public record SummaryUI(Node rootNode, ObservableValue<Journey> selectedJourneyO
 
                     }
                 }
-
 
             }
             setGraphic(borderPane);
