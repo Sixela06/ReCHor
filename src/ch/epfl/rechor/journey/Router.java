@@ -72,6 +72,8 @@ public record Router(TimeTable timeTable) {
             }
 
 
+
+
             //Update the profile
             if (!pf.build().equals(ParetoFront.EMPTY)){
                 int tripId = connections.tripId(currentConnection);
