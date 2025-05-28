@@ -243,7 +243,7 @@ public record SummaryUI(Node rootNode, ObservableValue<Journey> selectedJourneyO
             Circle circle = new Circle();
             circle.setRadius(CIRCLE_RADIUS);
             circle.getStyleClass().add("transfer");
-            circle.setUserData(distancepercentage(leg,journey));
+            circle.setUserData(distancePercentage(leg,journey));
             return circle;
         }
 
@@ -254,7 +254,7 @@ public record SummaryUI(Node rootNode, ObservableValue<Journey> selectedJourneyO
          * @param journey represent the duration we want to get the duration from.
          * @return a ratio percentage.
          */
-        private double distancepercentage(Journey.Leg leg, Journey journey){
+        private double distancePercentage(Journey.Leg leg, Journey journey){
             return (double)(Duration.between(journey.depTime(),
                     leg.depTime()).toMinutes())/((double)journey.duration().toMinutes());
         }

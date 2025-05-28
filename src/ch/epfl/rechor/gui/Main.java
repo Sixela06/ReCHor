@@ -27,6 +27,10 @@ import java.time.LocalDate;
 import java.util.*;
 
 public class Main extends Application {
+    public static final int SCREEN_MIN_WIDTH = 800;
+    public static final int SCREEN_MIN_HEIGHT = 600;
+    public static final String TITLE = "ReCHor";
+    public static final String TIMETABLE_FILE = "timetable";
     private Profile cachedProfile = null;
     private ObservableValue<List<Journey>> allJourneysObservable;
 
@@ -38,7 +42,7 @@ public class Main extends Application {
     public void start(Stage primaryStage) {
         try {
             TimeTable timeTable = new CachedTimeTable(
-                    FileTimeTable.in(Path.of("timetable")));
+                    FileTimeTable.in(Path.of(TIMETABLE_FILE)));
             StopIndex stopIndex = new StopIndex(allNames(timeTable), alternateNamesMap(timeTable));
             Stations stations = timeTable.stations();
             Router router = new Router(timeTable);
@@ -86,9 +90,9 @@ public class Main extends Application {
             root.setTop(queryUI.rootNode());
             root.setCenter(splitPane);
             primaryStage.setScene(scene);
-            primaryStage.setMinWidth(800);
-            primaryStage.setMinHeight(600);
-            primaryStage.setTitle("ReCHor");
+            primaryStage.setMinWidth(SCREEN_MIN_WIDTH);
+            primaryStage.setMinHeight(SCREEN_MIN_HEIGHT);
+            primaryStage.setTitle(TITLE);
             primaryStage.show();
             Platform.runLater(() -> scene.lookup("#depStop").requestFocus());
 

@@ -7,6 +7,7 @@ import java.util.regex.Pattern;
  * StopIndex is an index of stop names in which it is possible to search for a given name.
  */
 public final class StopIndex {
+    private static final String ALPHABET_CAPS = "[A-Z]";
     private final List<String> stopNames;
     private final Map<String, String> altNames;
     private static final int START_SEQUENCE_MULTIPLIER = 4;
@@ -35,13 +36,14 @@ public final class StopIndex {
     public List<String> stopsMatching(String request, int maxOutput){
         //split the request in a list
         String[] subRequests = request.split(" ");
+        System.out.println(subRequests[0].isEmpty());
 
         //for each subrequest create a pattern
         //first check if there are any caps and then make a pattern
 
         List<Pattern> patterns = new ArrayList<>();
         for (String sr : subRequests) {
-            int flag = (Pattern.compile("[A-Z]").matcher(sr).find() ? 0 :
+            int flag = (Pattern.compile(ALPHABET_CAPS).matcher(sr).find() ? 0 :
                                                 (Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE) );
 
             StringBuilder patternString = new StringBuilder();
