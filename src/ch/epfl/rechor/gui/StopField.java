@@ -65,6 +65,9 @@ public record StopField(TextField textField,  ObservableValue<String> stopO) {
 
         textField.focusedProperty().subscribe(selected -> {
             if (selected) {
+                if (!popup.isShowing()) {
+                    popup.show(textField.getScene().getWindow());
+                }
 
                 //When selected, set the popup anchor to be just under the textField
                 Subscription boundsSub = textField.boundsInLocalProperty().subscribe(bounds -> {
@@ -73,16 +76,17 @@ public record StopField(TextField textField,  ObservableValue<String> stopO) {
                                     bounds.getMinX(),
                                     bounds.getMaxY()
                             );
-                    if (!popup.isShowing()) {
-                        popup.show(textField, textFieldPos.getX(),textFieldPos.getY());
-                    }
+                    popup.setAnchorX(textFieldPos.getX());
+                    popup.setAnchorY(textFieldPos.getY());
                 });
+
                 subscriptions.add(boundsSub);
 
 
                 // When selected, show the MAX_SUGGESTIONS number of suggestions in the popup preview
                 Subscription textSub = OText.subscribe(s -> {
-                    List<String> suggestions = stopIndex.stopsMatching(s, MAX_SUGGESTIONS);
+                    String request = s.isEmpty() ? "a" : s;
+                    List<String> suggestions = stopIndex.stopsMatching(request, MAX_SUGGESTIONS);
                     ObservableList<String> Osuggestions = FXCollections.observableArrayList(suggestions);
                     popup.getContent().clear();
                     suggestionsLV.getItems().clear();

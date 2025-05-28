@@ -7,6 +7,7 @@ import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import javafx.util.converter.LocalDateStringConverter;
 import javafx.util.converter.LocalTimeStringConverter;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -18,6 +19,8 @@ public record QueryUI(Node rootNode, ObservableValue<String> depStopO,
                       ObservableValue<LocalTime> timeO) {
     private static final LocalTime DEFAULT_TIME = LocalTime.now();
     private static final LocalDate DEFAULT_DATE = LocalDate.now();
+    private static final String DATE_FORMAT = "dd.MM.yyyy";
+    private static final String TIME_FORMAT = "HH:mm";
 
 
     /**
@@ -62,14 +65,19 @@ public record QueryUI(Node rootNode, ObservableValue<String> depStopO,
         //Date Selection
         Label dateLabel = new Label("Date\u202f:");
         DatePicker datePicker = new DatePicker(DEFAULT_DATE);
+        DateTimeFormatter dateToChain = DateTimeFormatter.ofPattern(DATE_FORMAT);
+        DateTimeFormatter chainToDate = DateTimeFormatter.ofPattern(DATE_FORMAT);
+        datePicker.setConverter(new LocalDateStringConverter(dateToChain, chainToDate));
+
         datePicker.setPromptText("Date");
         datePicker.setId("date");
 
         //Time selection
         Label timeLabel = new Label("Time\u202f:");
         TextField timeField = new TextField();
-        DateTimeFormatter timeToChain = new DateTimeFormatterBuilder().appendPattern("HH:mm").toFormatter();
-        DateTimeFormatter chainToTime = DateTimeFormatter.ofPattern("HH:mm");
+        DateTimeFormatter timeToChain = new DateTimeFormatterBuilder().appendPattern(TIME_FORMAT)
+                                                                                    .toFormatter();
+        DateTimeFormatter chainToTime = DateTimeFormatter.ofPattern(TIME_FORMAT);
         LocalTimeStringConverter converter = new LocalTimeStringConverter(timeToChain, chainToTime);
         TextFormatter<LocalTime> txtFormatter = new TextFormatter<>(converter);
         timeField.setTextFormatter(txtFormatter);

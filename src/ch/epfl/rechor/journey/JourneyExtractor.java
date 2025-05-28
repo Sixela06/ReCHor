@@ -101,7 +101,7 @@ public abstract class JourneyExtractor {
                                 buildStop(timeTable, arrStopId),
                                 lastLegDepTime,
                                 buildStop(timeTable, profile.arrStationId()),
-                                lastLegDepTime.plusMinutes(timeTable.transfers().minutesBetween(arrStationId, timeTable.stationId(arrStationId)))
+                                lastLegDepTime.plusMinutes(timeTable.transfers().minutesBetween(arrStationId, timeTable.stationId(profile.arrStationId())))
                         )
                 );
             }

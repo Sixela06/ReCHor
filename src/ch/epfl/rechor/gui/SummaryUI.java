@@ -60,7 +60,7 @@ public record SummaryUI(Node rootNode, ObservableValue<Journey> selectedJourneyO
     }
 
     /**
-     * This mezhode selects the correct journey we want to scrall to first
+     * This methode selects the correct journey we want to scroll to first
      * which is the first one after the time given in SummaryUI.
      * @param listView list of journeys we want to find our selectedjourney in.
      * @param time represent the time which the departure time of the selected journey will have to be after
@@ -205,9 +205,10 @@ public record SummaryUI(Node rootNode, ObservableValue<Journey> selectedJourneyO
                 pane.getChildren().add(line);
 
                 //finding intermediate stop and creating circle assigning them to list and Group
-                for (Journey.Leg leg : journey.legs()) {
-                    if (leg instanceof Journey.Leg.Foot) {
-                        Circle circle = createCircle(leg,journey);
+                List<Journey.Leg> legs = journey.legs();
+                for (int i = 0; i < legs.size()-1; i++) {
+                    if (legs.get(i) instanceof Journey.Leg.Foot foot) {
+                        Circle circle = createCircle(foot ,journey);
                         circles.add(circle);
                         groupCircle.getChildren().add(circle);
                     }

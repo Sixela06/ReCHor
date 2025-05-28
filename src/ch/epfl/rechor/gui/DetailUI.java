@@ -160,6 +160,8 @@ public record DetailUI(Node rootNode) {
                 depTime.getStyleClass().add("departure");
                 depPlatform.getStyleClass().add("departure");
 
+
+                dropdownBox.getChildren().add(destination);
                 // create the DropDown menu (Accordion) with the intermediate steps
                 if (!transportLeg.intermediateStops().isEmpty()){
                     List<Journey.Leg.IntermediateStop> intermediateStops = transportLeg.intermediateStops();
@@ -168,8 +170,8 @@ public record DetailUI(Node rootNode) {
                     VBox intermediateBox = new VBox();
                     for (Journey.Leg.IntermediateStop intermediateStop: intermediateStops){
                         Label formattedIntermediateStop = new Label(
-                                FormatterFr.formatTime(intermediateStop.depTime()) + " " +
-                                        FormatterFr.formatTime(intermediateStop.arrTime()) + " " +
+                                FormatterFr.formatTime(intermediateStop.arrTime()) + " " +
+                                        FormatterFr.formatTime(intermediateStop.depTime()) + " " +
                                         intermediateStop.stop().name());
 
                         intermediateBox.getChildren().addLast(formattedIntermediateStop);
@@ -180,7 +182,7 @@ public record DetailUI(Node rootNode) {
                     Accordion accordion = new Accordion();
                     accordion.getPanes().addAll(t);
                     dropdownBox.setAlignment(Pos.TOP_LEFT);
-                    dropdownBox.getChildren().addAll(destination, accordion);
+                    dropdownBox.getChildren().addAll(accordion);
                     GridPane.setColumnSpan(dropdownBox, 2);
                     GridPane.setValignment(destination, VPos.TOP);
                 }
