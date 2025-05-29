@@ -110,7 +110,7 @@ public class ParetoFront {
             capacity = INITIAL_CAPACITY;
             currentParetoFrontTuples = new long[capacity];
             effectiveCapacity = 0;
-            return new Builder();
+            return this;
         }
 
         /**

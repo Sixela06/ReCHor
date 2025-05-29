@@ -2,6 +2,7 @@ package ch.epfl.rechor;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * StopIndex is an index of stop names in which it is possible to search for a given name.
@@ -35,7 +36,7 @@ public final class StopIndex {
      */
     public List<String> stopsMatching(String request, int maxOutput){
         //split the request in a list
-        String[] subRequests = request.split(" ");
+        String[] subRequests = request.trim().split(" ");
         //for each subrequest create a pattern
         //first check if there are any caps and then make a pattern
 
@@ -55,16 +56,16 @@ public final class StopIndex {
             patterns.add(Pattern.compile(patternString.toString(), flag));
         }
 
-        Set<String> allNames = new HashSet<>(stopNames);
+        Set<String> allNames = new TreeSet<>(stopNames);
         allNames.addAll(altNames.keySet());
         //check all the strings in stopNames and assign a score to each and sort.
         return allNames.stream()
                 .sorted( (s1,s2) -> Integer.compare(evaluateScore(s2, patterns),
-                                                    evaluateScore(s1, patterns)))
+                                                    evaluateScore(s1, patterns) ))
+                .distinct()
                 .limit(maxOutput)
-                .filter(s -> evaluateScore(s, patterns) != 0)
                 .map(s -> altNames.getOrDefault(s, s))
-                .toList();
+                .collect(Collectors.toList());
 
     }
 
@@ -88,12 +89,13 @@ public final class StopIndex {
                 int startIndex = matcher.start();
                 int endIndex = matcher.end();
                 int length = endIndex-startIndex;
+                int baseScore = length*100/name.length();
                 boolean isStartOfWord = ( startIndex == 0 || !Character.isLetter(name.charAt(startIndex-1)) );
                 boolean isEndOfWord = ( endIndex == name.length() || !Character.isLetter(name.charAt(endIndex)) );
                 int multiplier = ( (isStartOfWord) ? START_SEQUENCE_MULTIPLIER : 1 )
                                 * ( (isEndOfWord) ? END_SEQUENCE_MULTIPLIER : 1 );
 
-                return (length*100/name.length())*multiplier;
+                return baseScore*multiplier;
             }
             return 0;
 

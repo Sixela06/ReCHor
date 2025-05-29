@@ -35,8 +35,9 @@ public record Router(TimeTable timeTable) {
 
         Profile.Builder profileBuilder = new Profile.Builder(timeTable, date, destStationId);
         Connections connections = timeTable.connectionsFor(date);
+        ParetoFront.Builder pf = new ParetoFront.Builder();
         for (int currentConnection = 0;  currentConnection < connections.size();  currentConnection++) {
-            ParetoFront.Builder pf = new ParetoFront.Builder();
+            pf.clear();
             int connDepStopId = connections.depStopId(currentConnection);
             int connDepStationId = timeTable.stationId(connDepStopId);
             int connArrStopId = connections.arrStopId(currentConnection);
@@ -72,12 +73,11 @@ public record Router(TimeTable timeTable) {
             }
 
 
-
-
             //Update the profile
             if (!pf.build().equals(ParetoFront.EMPTY)){
                 int tripId = connections.tripId(currentConnection);
-                profileBuilder.setForTrip(tripId, pf);
+
+                profileBuilder.setForTrip(tripId, new ParetoFront.Builder(pf));
 
                 if (profileBuilder.forStation(connDepStationId) == null ||
                       !profileBuilder.forStation(connDepStationId).fullyDominates(pf, connDepTime)){

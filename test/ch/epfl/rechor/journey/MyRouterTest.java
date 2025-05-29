@@ -31,7 +31,8 @@ public class MyRouterTest {
         TimeTable timeTable = FileTimeTable.in(Path.of("timetable"));
 
         Router router = new Router(timeTable);
-        Profile p = router.profile(LocalDate.of(2025, Month.APRIL, 1), stationId(timeTable, "Gruyères"));
+        Profile p = router.profile(LocalDate.of(2025, Month.MAY, 28), stationId(timeTable, "Gruy" +
+                "ères"));
         System.out.println(p.forStation(stationId(timeTable, "Ecublens VD, EPFL")));
 
         //JourneyExtractor.journeys(p, stationId(timeTable.stations(), "Ecublens VD, EPFL") );
@@ -50,7 +51,7 @@ public class MyRouterTest {
         TimeTable timeTable =
                 new CachedTimeTable(FileTimeTable.in(Path.of("timetable")));
         Stations stations = timeTable.stations();
-        LocalDate date = LocalDate.of(2025, Month.MARCH, 18);
+        LocalDate date = LocalDate.of(2025, Month.MAY, 28);
         int depStationId = stationId(timeTable, "Ecublens VD, EPFL");
         int arrStationId = stationId(timeTable, "Gruyères");
         Router router = new Router(timeTable);

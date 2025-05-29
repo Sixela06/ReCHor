@@ -16,7 +16,7 @@ public class MyStopIndexTest {
 
     public static void main(String[] args) throws IOException {
 
-        StopIndex stopIndex = new StopIndex(allNames(), alternateNamesMap());
+        StopIndex stopIndex = new StopIndex(stationNames(), alternateNamesMap());
         stopIndex.stopsMatching("", 5).forEach(System.out::println);
 
     }
@@ -30,7 +30,7 @@ public class MyStopIndexTest {
         return alternateNamesMap;
     }
 
-    private static List<String> allNames() throws IOException {
+    private static List<String> stationNames() throws IOException {
         List<String> allNames = new ArrayList<>();
         TimeTable timeTable = FileTimeTable.in(Path.of("timetable"));
         for (int i = 0; i < timeTable.stations().size(); i++){

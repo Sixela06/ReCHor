@@ -85,7 +85,7 @@ public record StopField(TextField textField,  ObservableValue<String> stopO) {
 
                 // When selected, show the MAX_SUGGESTIONS number of suggestions in the popup preview
                 Subscription textSub = OText.subscribe(s -> {
-                    String request = s.isEmpty() ? "Aa" : s;
+                    String request = s;
                     List<String> suggestions = stopIndex.stopsMatching(request, MAX_SUGGESTIONS);
                     ObservableList<String> Osuggestions = FXCollections.observableArrayList(suggestions);
                     popup.getContent().clear();
