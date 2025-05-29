@@ -56,7 +56,7 @@ public final class StopIndex {
             patterns.add(Pattern.compile(patternString.toString(), flag));
         }
 
-        Set<String> allNames = new TreeSet<>(stopNames);
+        Set<String> allNames = new LinkedHashSet<>(stopNames);
         allNames.addAll(altNames.keySet());
         //check all the strings in stopNames and assign a score to each and sort.
         return allNames.stream()
