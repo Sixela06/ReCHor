@@ -17,7 +17,7 @@ public class MyStopIndexTest {
     public static void main(String[] args) throws IOException {
 
         StopIndex stopIndex = new StopIndex(allNames(), alternateNamesMap());
-        stopIndex.stopsMatching("gare", 5).forEach(System.out::println);
+        stopIndex.stopsMatching("", 5).forEach(System.out::println);
 
     }
 

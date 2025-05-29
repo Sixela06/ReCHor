@@ -36,8 +36,6 @@ public final class StopIndex {
     public List<String> stopsMatching(String request, int maxOutput){
         //split the request in a list
         String[] subRequests = request.split(" ");
-        System.out.println(subRequests[0].isEmpty());
-
         //for each subrequest create a pattern
         //first check if there are any caps and then make a pattern
 
