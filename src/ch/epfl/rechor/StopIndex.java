@@ -39,7 +39,7 @@ public final class StopIndex {
         String[] subRequests = request.trim().split(" ");
         //for each subrequest create a pattern
         //first check if there are any caps and then make a pattern
-
+        boolean isEmptyRequest = request.isEmpty();
         List<Pattern> patterns = new ArrayList<>();
         for (String sr : subRequests) {
             int flag = (Pattern.compile(ALPHABET_CAPS).matcher(sr).find() ? 0 :
@@ -63,6 +63,7 @@ public final class StopIndex {
                 .sorted( (s1,s2) -> Integer.compare(evaluateScore(s2, patterns),
                                                     evaluateScore(s1, patterns) ))
                 .distinct()
+                .filter(e -> isEmptyRequest || evaluateScore(e, patterns) != 0 )
                 .limit(maxOutput)
                 .map(s -> altNames.getOrDefault(s, s))
                 .collect(Collectors.toList());

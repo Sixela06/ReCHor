@@ -85,8 +85,7 @@ public record StopField(TextField textField,  ObservableValue<String> stopO) {
 
                 // When selected, show the MAX_SUGGESTIONS number of suggestions in the popup preview
                 Subscription textSub = OText.subscribe(s -> {
-                    String request = s;
-                    List<String> suggestions = stopIndex.stopsMatching(request, MAX_SUGGESTIONS);
+                    List<String> suggestions = stopIndex.stopsMatching(s, MAX_SUGGESTIONS);
                     ObservableList<String> Osuggestions = FXCollections.observableArrayList(suggestions);
                     popup.getContent().clear();
                     suggestionsLV.getItems().clear();
@@ -105,16 +104,14 @@ public record StopField(TextField textField,  ObservableValue<String> stopO) {
                 // When unselected, hide the popup set the value to the textField and unsubscribe
                 // all subscriptions
                 popup.hide();
-                boolean textIsEmpty = textField.getText().equals(DEFAULT_TEXT);
                 String currentSelection = suggestionsLV.getSelectionModel().getSelectedItem();
-                if (currentSelection != null && !suggestionsLV.getItems().isEmpty()
-                                                                                && !textIsEmpty) {
+                if (currentSelection != null && !suggestionsLV.getItems().isEmpty()) {
                     textField.setText(currentSelection);
                     if (!stopO.getValue().equals(currentSelection)){
                         stopO.setValue(currentSelection);
                     }
 
-                } else if (suggestionsLV.getItems().isEmpty() || textIsEmpty) {
+                } else if (suggestionsLV.getItems().isEmpty()) {
                     textField.setText(DEFAULT_TEXT);
                     if (!stopO.getValue().equals(currentSelection)){
                         stopO.setValue(DEFAULT_TEXT);
